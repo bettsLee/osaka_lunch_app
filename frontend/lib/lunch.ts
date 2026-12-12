@@ -25,6 +25,7 @@ export type LunchShop = {
   typicalPrice: number | null;
   priceEvidence: string | null; // AI가 가격을 판단한 원문 (결과 카드 가격 아래 한 줄, 11/18)
   catchText: string | null; // 가게 소개 한 줄 (핫페퍼 원문 그대로. 가게 설명은 번역하지 않음)
+  placeId: string | null; // 구글 장소 ID (batch/find_places.py가 찾음. 못 찾았으면 null, 12/12)
 };
 
 export type Point = { lat: number; lng: number };
@@ -355,6 +356,14 @@ export function priceBadge(shop: LunchShop, limit = 990): "confirmed" | "ai" | "
   return shop.priceMax !== null && shop.priceMax <= limit ? "confirmed" : "ai";
 }
 
-export function directionsUrl(p: Point): string {
+// 구글 지도에서 그 가게 페이지 (리뷰 · 메뉴 · 경로 버튼). 장소 ID로 찾고, 못 찾으면 이름으로 (12/12)
+export function placeUrl(name: string, placeId: string): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name)}&query_place_id=${encodeURIComponent(placeId)}`;
+}
+
+// 구글 지도 버튼 (12/12 지인 피드백: 좌표로만 열면 핀만 뜨고 가게 정보를 못 봄)
+// 장소 ID가 있으면 가게 페이지, 없으면 예전처럼 좌표로 길찾기
+export function mapsUrl(p: Point & { name: string; placeId?: string | null }): string {
+  if (p.placeId) return placeUrl(p.name, p.placeId);
   return `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=walking`;
 }

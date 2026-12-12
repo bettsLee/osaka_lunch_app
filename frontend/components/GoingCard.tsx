@@ -3,7 +3,7 @@
 // 정한 가게 카드 (10/22 도그푸딩: 내비게이션처럼 늘 보이게). 여기 갈래요 뒤 1시간, 도착하거나 취소할 때까지
 // full: 홈 아래 시트 자리 · bar: 시트를 접었을 때 · 도감 · 설정 탭에서 탭 위 한 줄
 import { useState } from "react";
-import { directionsUrl, walkMinutes } from "@/lib/lunch";
+import { mapsUrl, walkMinutes } from "@/lib/lunch";
 import { track } from "@/lib/analytics";
 import { clockTime, distanceLabel, type Going } from "@/lib/visits";
 import { useT } from "./I18n";
@@ -58,10 +58,10 @@ export function GoingPanel(props: Props & { onCancel: () => void; onInfo: (() =>
         <>
           <div className="grid grid-cols-2 gap-2">
             <a
-              href={directionsUrl(going)}
+              href={mapsUrl({ ...going, name: going.shopName })}
               target="_blank"
               rel="noreferrer"
-              onClick={() => track("directions_click", { from: "going_card" })}
+              onClick={() => track("directions_click", { from: "going_card", place: Boolean(going.placeId) })}
               className="flex h-14 items-center justify-center gap-1.5 rounded-[14px] bg-[#2457C5] text-base font-semibold text-white"
             >
               {t("going.directions")}

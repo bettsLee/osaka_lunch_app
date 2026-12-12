@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  directionsUrl, displayPrice, distanceKm, formatDuration, genreIcon, genreLabel, genresNearby, lunchTimeShort, lunchTimeText, openNow, osakaNow,
+  displayPrice, distanceKm, mapsUrl, formatDuration, genreIcon, genreLabel, genresNearby, lunchTimeShort, lunchTimeText, openNow, osakaNow,
   pickNearby, pickShop, priceBadge, priceLabel, priceRange, priceUnknown, rouletteCandidates, SPIN_STEPS, spinSteps, tierInfo, underLimit,
   walkMinutes,
   areaCenters,
@@ -146,7 +146,14 @@ test("결과 카드 가격 · 배지 · 길찾기", () => {
   assert.equal(priceBadge(shop(0, { priceMin: 800, priceMax: 1500, typicalPrice: 900 })), "ai"); // 대표 메뉴 단서로 판단
   assert.equal(priceBadge(shop(0, { priceMax: null, priceMin: 500 })), "unknown"); // '500円～'는 끝을 몰라서 가격 모름 (11/17)
   assert.equal(priceBadge(shop(0, { priceMax: null })), "unknown");
-  assert.equal(directionsUrl({ lat: 34.1, lng: 135.2 }),
+});
+
+test("구글 지도 버튼: 장소 ID가 있으면 가게 페이지, 없으면 좌표로 길찾기 (12/12)", () => {
+  assert.equal(mapsUrl({ name: "北極星 天保山店", lat: 34.1, lng: 135.2, placeId: "ChIJ_abc-1" }),
+    "https://www.google.com/maps/search/?api=1&query=%E5%8C%97%E6%A5%B5%E6%98%9F%20%E5%A4%A9%E4%BF%9D%E5%B1%B1%E5%BA%97&query_place_id=ChIJ_abc-1");
+  assert.equal(mapsUrl({ name: "北極星", lat: 34.1, lng: 135.2, placeId: null }),
+    "https://www.google.com/maps/dir/?api=1&destination=34.1,135.2&travelmode=walking");
+  assert.equal(mapsUrl({ name: "北極星", lat: 34.1, lng: 135.2 }), // 12/12 전에 저장된 '가는 중'
     "https://www.google.com/maps/dir/?api=1&destination=34.1,135.2&travelmode=walking");
 });
 

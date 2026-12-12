@@ -3,7 +3,7 @@
 // S3 결과 카드: 사진 · 장르 · 가격 + 배지 · 이름 · 걸어서 n분 · 오늘 점심 시간 · 대표 메뉴(11/17) · 여기 갈래요 / 랜덤으로 가게 고르기(10/22: 핀 · 목록에서 와도 맞는 이름) · 주문 문장 · 원문
 // 길찾기는 여기 갈래요 뒤 화면 · 홈의 가는 중에서 (10/22 도그푸딩: 여기 갈래요와 겹침)
 import { useEffect, useRef, useState } from "react";
-import { directionsUrl, genreLabel, lunchTimeShort, priceBadge, priceRange, type Day, type NearbyShop } from "@/lib/lunch";
+import { mapsUrl, genreLabel, lunchTimeShort, priceBadge, priceRange, type Day, type NearbyShop } from "@/lib/lunch";
 import { track } from "@/lib/analytics";
 import { clockTime } from "@/lib/visits";
 import { cardTouchAction } from "@/lib/swipe";
@@ -135,7 +135,7 @@ export default function ResultCard(props: Props) {
       </div>
 
       {/* 대표 메뉴 (구글 지도 그라운딩). 핫페퍼 API 글에는 점심 메뉴 이름이 거의 없음 (10/21 확인: 7/250) */}
-      <MenuHintBlock shopId={shop.id} shopName={shop.name} />
+      <MenuHintBlock shopId={shop.id} shopName={shop.name} placeId={shop.placeId} />
 
       {goingAt ? (
         // 이미 정한 가게: 정한 시각 + 길찾기 · 도착했어요 · 취소 (취소는 한 번 더 물어봄)
@@ -157,10 +157,10 @@ export default function ResultCard(props: Props) {
             <>
               <div className="grid grid-cols-2 gap-2">
                 <a
-                  href={directionsUrl(shop)}
+                  href={mapsUrl(shop)}
                   target="_blank"
                   rel="noreferrer"
-                  onClick={() => track("directions_click", { from: "going" })}
+                  onClick={() => track("directions_click", { from: "going", place: Boolean(shop.placeId) })}
                   className="flex h-12 items-center justify-center gap-1.5 rounded-xl bg-[#2457C5] text-[15px] font-semibold text-white"
                 >
                   {t("going.directions")}

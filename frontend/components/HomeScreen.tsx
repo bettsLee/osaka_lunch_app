@@ -499,7 +499,7 @@ export default function HomeScreen() {
       priceLimit: limit,
       chosenAt,
     });
-    rememberGoing({ id, shopId: picked.id, shopName: picked.name, lat: picked.lat, lng: picked.lng, walk: picked.walk, chosenAt, priceLimit: limit });
+    rememberGoing({ id, shopId: picked.id, shopName: picked.name, lat: picked.lat, lng: picked.lng, walk: picked.walk, chosenAt, priceLimit: limit, placeId: picked.placeId });
     track("go_here_click", {
       source: pickedFrom,
       distance_km: distanceKm,
