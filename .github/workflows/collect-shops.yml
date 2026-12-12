@@ -16,7 +16,7 @@ concurrency: collect-shops
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 60    # 첫 전체 AI 처리 대비. 평소엔 바뀐 가게만이라 몇 분
+    timeout-minutes: 75    # 첫 전체 AI 처리(45분) + 첫 장소 ID 찾기(15분) 대비. 평소엔 바뀐 · 새 가게만이라 몇 분
 
     steps:
       - uses: actions/checkout@v4
@@ -39,3 +39,10 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+
+      - name: 구글 장소 ID 찾기 (아직 안 찾아본 가게만)
+        run: python batch/find_places.py --max-minutes 15   # 키가 없으면 건너뜀. 처음 전체 약 4,300곳, 남으면 다음 실행에
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}

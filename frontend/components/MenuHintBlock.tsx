@@ -11,6 +11,7 @@
 import { useEffect, useRef, useState } from "react";
 import { fetchMenuHint, fetchPlacePhotos } from "@/lib/api";
 import { track } from "@/lib/analytics";
+import { placeUrl } from "@/lib/lunch";
 import { LOADING_STEPS, loadingStep, mapsLink, priceRange, splitDish, takeMenuHint, type MenuHint, type PlacePhoto } from "@/lib/menuHint";
 import { orderTip, type OrderPhrase } from "@/lib/order";
 import { useT } from "./I18n";
@@ -107,7 +108,7 @@ function GoogleMaps() {
   );
 }
 
-export default function MenuHintBlock({ shopId, shopName }: { shopId: string; shopName: string }) {
+export default function MenuHintBlock({ shopId, shopName, placeId }: { shopId: string; shopName: string; placeId: string | null }) {
   const { t, lang } = useT();
   const [hint, setHint] = useState<MenuHint | null>(null); // null: 물어보는 중
   const [photos, setPhotos] = useState<PlacePhoto[] | null>(null); // null: 받는 중 (가게 ID가 있을 때만)
@@ -173,7 +174,7 @@ export default function MenuHintBlock({ shopId, shopName }: { shopId: string; sh
 
   const grounded = hint.sources.length > 0; // 구글 지도에서 찾은 답일 때만 메뉴 · 영업 안내를 보여 줌
   const warning = grounded && hint.place === "closed" ? t("menu.closed") : grounded && hint.place === "no_lunch" ? t("menu.noLunch") : null;
-  const placeLink = mapsLink(hint, shopName);
+  const placeLink = placeId ? placeUrl(shopName, placeId) : mapsLink(hint, shopName); // 저장한 장소 ID가 먼저 (12/12)
   const link = (
     <a
       href={placeLink}

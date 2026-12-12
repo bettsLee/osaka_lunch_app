@@ -12,7 +12,7 @@ const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY; // 읽기 전용 공개 �
 
 const SELECT =
   "shop_id,text_hash,lunch_days,lunch_window,lunch_price_min,lunch_price_max,typical_lunch_price,price_evidence," +
-  "shops(name,genre_name,catch,genre_catch,lat,lng,photo_url,hotpepper_url,middle_area_code,text_hash)";
+  "shops(name,genre_name,catch,genre_catch,lat,lng,photo_url,hotpepper_url,middle_area_code,text_hash,google_place_id)";
 
 type Row = {
   shop_id: string;
@@ -34,6 +34,7 @@ type Row = {
     hotpepper_url: string | null;
     middle_area_code: string | null;
     text_hash: string; // 오늘 받은 가게 글
+    google_place_id: string | null;
   } | null;
 };
 
@@ -87,6 +88,7 @@ async function fetchShops(filter: string): Promise<LunchShop[]> {
         // 가격 원문은 핫페퍼 글 그대로라 오늘 글일 때만. AI가 실패해 예전 결과가 남은 가게는 숨김 (10/24 리크루트 답: 늘 최신 정보)
         priceEvidence: r.text_hash === s.text_hash ? r.price_evidence || null : null,
         catchText: s.catch?.trim() || s.genre_catch?.trim() || null,
+        placeId: s.google_place_id ?? null,
       },
     ];
   });

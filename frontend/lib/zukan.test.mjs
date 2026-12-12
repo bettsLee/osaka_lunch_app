@@ -5,7 +5,7 @@ import { collect, filterItems, filterOptions, inPeriod, monthDayTime, NO_FILTER,
 
 const shop = (id, over = {}) => ({
   id, name: `가게 ${id}`, genre: "和食", lat: 34.68, lng: 135.5, photoUrl: null, hotpepperUrl: null, areaCode: "Y305",
-  lunchDays: "OOOOOXX", lunchWindow: {}, priceMin: 600, priceMax: 950, typicalPrice: null, priceEvidence: null, catchText: null, ...over,
+  lunchDays: "OOOOOXX", lunchWindow: {}, priceMin: 600, priceMax: 950, typicalPrice: null, priceEvidence: null, catchText: null, placeId: null, ...over,
 });
 const visit = (shopId, chosenAt) => ({ shopId, shopName: `기록 ${shopId}`, chosenAt });
 
