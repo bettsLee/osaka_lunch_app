@@ -79,6 +79,7 @@ export type Going = {
   walk: number;
   chosenAt: string;
   priceLimit?: number; // 도착했어요에서 '가격이 n엔 이하였는지'를 말할 때
+  placeId?: string | null; // 구글 지도 버튼이 가게 페이지로 (12/12. 그 전에 저장된 건 없음)
 };
 export const GOING_FOR_MS = 60 * 60 * 1000; // 서버의 ASK_AFTER(1시간)와 같음
 
