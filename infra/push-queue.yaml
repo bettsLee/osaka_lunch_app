@@ -1,0 +1,217 @@
+# 자동으로 만든 파일. 고칠 때는 push-queue.template.yaml을 고치고 worker에서 npm run template
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  오사카 990엔 점심 도감 '다녀왔어요?' 알림 큐 (12/14). 서버가 보낼 알림을 SQS에 넣으면
+  Lambda 작업자가 하나씩 서버에 보내게 한다. 3번 실패하면 DLQ로 옮기고 메일로 알린다.
+  전부 상시 무료 한도 안 (SQS 월 100만 요청 · Lambda 월 100만 요청 · SNS 메일 월 1,000건 · 경보 10개).
+
+Parameters:
+  AlertEmail:
+    Type: String
+    Description: DLQ에 메시지가 쌓이면 알림을 받을 메일 (구독 확인 메일의 링크를 눌러야 받음)
+  ApiBaseUrl:
+    Type: String
+    Default: https://osaka-lunch-api.onrender.com
+    Description: 백엔드 주소 (끝에 경로 없이)
+  PushCronSecret:
+    Type: String
+    NoEcho: true
+    MinLength: 16
+    Description: Render의 PUSH_CRON_SECRET과 같은 값 (화면에 보이지 않음)
+
+Resources:
+  # 3번 받아도 처리하지 못한 메시지가 모이는 곳. 14일 보관
+  PushDeadLetterQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: osaka-lunch-push-dlq
+      MessageRetentionPeriod: 1209600
+
+  # 보낼 알림. 알림은 3시간이 지나면 의미가 없어서 4시간만 보관
+  # 가시성 제한 시간 = Lambda 제한 시간(60초)의 6배 (AWS 권장)
+  PushQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: osaka-lunch-push
+      MessageRetentionPeriod: 14400
+      VisibilityTimeout: 360
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt PushDeadLetterQueue.Arn
+        maxReceiveCount: 3
+
+  WorkerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole # 로그
+      Policies:
+        - PolicyName: read-push-queue
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [sqs:ReceiveMessage, sqs:DeleteMessage, sqs:GetQueueAttributes]
+                Resource: !GetAtt PushQueue.Arn
+
+  # 작업자 코드: worker/src/handler.ts를 빌드해서 넣음 (npm run template)
+  PushWorker:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: osaka-lunch-push-worker
+      Runtime: nodejs24.x
+      Handler: index.handler
+      Role: !GetAtt WorkerRole.Arn
+      Timeout: 60 # 무료 서버가 깨어나는 데 30~50초 걸릴 수 있음
+      MemorySize: 128
+      Environment:
+        Variables:
+          API_BASE_URL: !Ref ApiBaseUrl
+          PUSH_CRON_SECRET: !Ref PushCronSecret
+          TIMEOUT_MS: "50000"
+      Code:
+        ZipFile: |
+          "use strict";
+          var __defProp = Object.defineProperty;
+          var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+          var __getOwnPropNames = Object.getOwnPropertyNames;
+          var __hasOwnProp = Object.prototype.hasOwnProperty;
+          var __export = (target, all) => {
+            for (var name in all)
+              __defProp(target, name, { get: all[name], enumerable: true });
+          };
+          var __copyProps = (to, from, except, desc) => {
+            if (from && typeof from === "object" || typeof from === "function") {
+              for (let key of __getOwnPropNames(from))
+                if (!__hasOwnProp.call(to, key) && key !== except)
+                  __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+            }
+            return to;
+          };
+          var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+          
+          // src/handler.ts
+          var handler_exports = {};
+          __export(handler_exports, {
+            handle: () => handle,
+            handler: () => handler
+          });
+          module.exports = __toCommonJS(handler_exports);
+          var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+          async function deliver(body, d) {
+            let visitId;
+            try {
+              visitId = JSON.parse(body)?.visitId;
+            } catch {
+              console.error("\uBA54\uC2DC\uC9C0\uAC00 JSON\uC774 \uC544\uB2D8");
+              return false;
+            }
+            if (typeof visitId !== "string" || !UUID.test(visitId)) {
+              console.error("visitId \uBAA8\uC591\uC774 \uC544\uB2D8");
+              return false;
+            }
+            const url = new URL(`internal/push/visits/${visitId}/send`, d.apiBaseUrl.endsWith("/") ? d.apiBaseUrl : d.apiBaseUrl + "/");
+            try {
+              const res = await d.fetch(url.toString(), {
+                method: "POST",
+                headers: { "X-Cron-Secret": d.secret },
+                signal: AbortSignal.timeout(d.timeoutMs)
+              });
+              if (res.ok) return true;
+              if (res.status === 404) {
+                console.warn(`\uAE30\uB85D\uC774 \uC5C6\uC5B4\uC11C \uAC74\uB108\uB700 ${visitId}`);
+                return true;
+              }
+              console.warn(`\uC11C\uBC84 \uC751\uB2F5 ${res.status} ${visitId}`);
+              return false;
+            } catch (e) {
+              console.warn(`\uC11C\uBC84\uB97C \uBD80\uB974\uC9C0 \uBABB\uD568 ${visitId}: ${e.name}`);
+              return false;
+            }
+          }
+          async function handle(event, d) {
+            const batchItemFailures = [];
+            for (const r of event.Records) {
+              if (!await deliver(r.body, d)) batchItemFailures.push({ itemIdentifier: r.messageId });
+            }
+            return { batchItemFailures };
+          }
+          var handler = (event) => {
+            const apiBaseUrl = process.env.API_BASE_URL;
+            const secret = process.env.PUSH_CRON_SECRET;
+            if (!apiBaseUrl || !secret) throw new Error("API_BASE_URL \xB7 PUSH_CRON_SECRET\uC774 \uC5C6\uC5B4\uC694");
+            return handle(event, { apiBaseUrl, secret, timeoutMs: Number(process.env.TIMEOUT_MS ?? 5e4), fetch });
+          };
+          // Annotate the CommonJS export names for ESM import in node:
+          0 && (module.exports = {
+            handle,
+            handler
+          });
+
+  # 큐에 메시지가 들어오면 작업자를 부름. 실패한 것만 큐에 돌려줌 (ReportBatchItemFailures)
+  PushQueueTrigger:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      EventSourceArn: !GetAtt PushQueue.Arn
+      FunctionName: !Ref PushWorker
+      BatchSize: 5
+      FunctionResponseTypes: [ReportBatchItemFailures]
+
+  AlertTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: osaka-lunch-alerts
+
+  AlertEmailSubscription:
+    Type: AWS::SNS::Subscription
+    Properties:
+      TopicArn: !Ref AlertTopic
+      Protocol: email
+      Endpoint: !Ref AlertEmail
+
+  # DLQ에 한 개라도 쌓이면 메일
+  DeadLetterAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: osaka-lunch-push-dlq-not-empty
+      AlarmDescription: 알림 메시지가 3번 실패해서 DLQ로 옮겨졌어요. Lambda 로그를 보고, 고친 뒤 DLQ에서 다시 보내기(redrive)
+      Namespace: AWS/SQS
+      MetricName: ApproximateNumberOfMessagesVisible
+      Dimensions:
+        - Name: QueueName
+          Value: !GetAtt PushDeadLetterQueue.QueueName
+      Statistic: Maximum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopic]
+
+  # 백엔드(Render)가 큐에 넣을 때 쓰는 사용자. 큐에 넣기만 가능
+  # 접근 키는 IAM 콘솔에서 직접 만들어 Render 환경 변수에만 넣기 (템플릿 · 채팅에 남기지 않음)
+  PushSender:
+    Type: AWS::IAM::User
+    Properties:
+      UserName: osaka-lunch-push-sender
+      Policies:
+        - PolicyName: send-to-push-queue
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: sqs:SendMessage
+                Resource: !GetAtt PushQueue.Arn
+
+Outputs:
+  PushQueueUrl:
+    Description: Render 환경 변수 PUSH_QUEUE_URL에 넣을 값
+    Value: !Ref PushQueue
+  SenderUser:
+    Description: 접근 키를 만들 IAM 사용자
+    Value: !Ref PushSender
