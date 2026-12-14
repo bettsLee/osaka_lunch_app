@@ -10,7 +10,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Redis로 세는 하루 한도 = REDIS_URL이 있을 때.
+ * Redis로 세는 하루 한도 = SPRING_DATA_REDIS_URL이 있을 때.
  * 진짜 Redis가 있어야 해서 REDIS_TEST_URL이 있을 때만 돌림 (CI는 Redis를 같이 띄워서 늘 돌림)
  */
 @EnabledIfEnvironmentVariable(named = "REDIS_TEST_URL", matches = ".+")

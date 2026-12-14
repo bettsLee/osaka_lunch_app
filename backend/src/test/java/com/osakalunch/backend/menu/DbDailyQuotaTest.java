@@ -6,7 +6,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 
-/** DB(daily_usage 표)로 세는 하루 한도 = REDIS_URL이 없을 때 */
+/** DB(daily_usage 표)로 세는 하루 한도 = SPRING_DATA_REDIS_URL이 없을 때 */
 @SpringBootTest
 class DbDailyQuotaTest extends DailyQuotaContract {
 
