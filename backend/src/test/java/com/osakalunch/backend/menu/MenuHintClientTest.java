@@ -1,6 +1,6 @@
 package com.osakalunch.backend.menu;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -120,7 +120,7 @@ class MenuHintClientTest {
         var it = answers.iterator();
         return new MenuHintClient(new ObjectMapper(), "key", "m", 20) {
             @Override
-            com.fasterxml.jackson.databind.JsonNode call(Shop shop, String lang, java.time.Duration timeout) throws java.io.IOException {
+            tools.jackson.databind.JsonNode call(Shop shop, String lang, java.time.Duration timeout) throws java.io.IOException {
                 asked.add(timeout);
                 Object next = it.next();
                 if (next instanceof java.io.IOException e) throw e;

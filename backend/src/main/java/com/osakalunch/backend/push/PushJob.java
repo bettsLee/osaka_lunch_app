@@ -1,7 +1,7 @@
 package com.osakalunch.backend.push;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.osakalunch.backend.visit.Visit;
 import com.osakalunch.backend.visit.VisitRepository;
 import org.slf4j.Logger;
@@ -112,7 +112,7 @@ public class PushJob {
                     "limit", limit,
                     "url", "/?from=push",
                     "tag", "visit"));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException(e);
         }
     }

@@ -1,7 +1,8 @@
 package com.osakalunch.backend.menu;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -59,7 +60,7 @@ public class PlacePhotosClient {
             if (res.statusCode() != 200) throw new IOException("장소 세부정보 " + res.statusCode());
             List<JsonNode> picked = new ArrayList<>();
             for (JsonNode p : json.readTree(res.body()).path("photos")) {
-                if (picked.size() < count && p.path("name").asText("").startsWith("places/")) picked.add(p);
+                if (picked.size() < count && p.path("name").asString("").startsWith("places/")) picked.add(p);
             }
             // 사진 주소는 한꺼번에 받음 (한 장씩이면 장마다 0.3~0.5초)
             List<CompletableFuture<Photo>> pending = new ArrayList<>();
@@ -71,7 +72,7 @@ public class PlacePhotosClient {
             }
             log.info("손님 사진 {}장 {}ms", out.size(), (System.nanoTime() - started) / 1_000_000);
             return out;
-        } catch (IOException e) {
+        } catch (IOException | JacksonException e) { // Jackson 3: JSON 오류는 IOException이 아님
             log.warn("손님 사진 실패: {}", e.getMessage());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -81,15 +82,15 @@ public class PlacePhotosClient {
 
     private CompletableFuture<Photo> media(JsonNode photo) {
         JsonNode author = photo.path("authorAttributions").path(0);
-        return http.sendAsync(get(MEDIA.formatted(photo.path("name").asText(), MAX_WIDTH)).build(), HttpResponse.BodyHandlers.ofString())
+        return http.sendAsync(get(MEDIA.formatted(photo.path("name").asString(), MAX_WIDTH)).build(), HttpResponse.BodyHandlers.ofString())
                 .thenApply(res -> {
                     if (res.statusCode() != 200) return null;
                     try {
-                        String url = json.readTree(res.body()).path("photoUri").asText("");
+                        String url = json.readTree(res.body()).path("photoUri").asString("");
                         if (!url.startsWith("https://")) return null;
-                        return new Photo(url, author.path("displayName").asText(""), safeUri(author.path("uri").asText("")),
-                                safeUri(photo.path("googleMapsUri").asText("")));
-                    } catch (IOException e) {
+                        return new Photo(url, author.path("displayName").asString(""), safeUri(author.path("uri").asString("")),
+                                safeUri(photo.path("googleMapsUri").asString("")));
+                    } catch (JacksonException e) { // Jackson 3부터 확인 예외(IOException)가 아님
                         return null;
                     }
                 })
