@@ -5,7 +5,7 @@ import com.osakalunch.backend.visit.VisitRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -18,6 +18,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -26,7 +27,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** 실제 Postgres로 돌림. 푸시 서비스로 실제로 보내는 부분(PushSender)만 가짜 */
+/** 실제 Postgres로 돌림. 푸시 서비스로 실제로 보내는 부분(PushSender)과 SQS 줄(PushQueue)만 가짜 */
 @SpringBootTest(properties = "push.cron-secret=test-secret")
 @AutoConfigureMockMvc
 class PushControllerTest {
@@ -44,6 +45,7 @@ class PushControllerTest {
     @Autowired PushSubscriptionRepository subscriptions;
     @Autowired VisitRepository visits;
     @MockitoBean PushSender sender;
+    @MockitoBean PushQueue queue; // 가짜는 enabled()가 false → 아래 기존 시험은 지금처럼 바로 보냄
 
     @BeforeEach
     void clean() {
@@ -72,6 +74,10 @@ class PushControllerTest {
 
     MockHttpServletRequestBuilder sendDue() {
         return post("/internal/push/send-due").header("X-Cron-Secret", "test-secret");
+    }
+
+    MockHttpServletRequestBuilder sendOne(UUID visitId) {
+        return post("/internal/push/visits/{id}/send", visitId).header("X-Cron-Secret", "test-secret");
     }
 
     @Test
@@ -170,5 +176,79 @@ class PushControllerTest {
         assertThat(subscriptions.count()).isEqualTo(1);
         assertThat(visits.findById(alice.getId()).orElseThrow().getNotifiedAt()).isNotNull();
         assertThat(visits.findById(bob.getId()).orElseThrow().getNotifiedAt()).isNull();
+    }
+
+    // ── 12/14 OL-103: SQS 줄 (PUSH_QUEUE_URL이 있을 때) ──
+
+    @Test
+    void 줄이_있으면_바로_보내지_않고_기록을_줄에_넣음() throws Exception {
+        when(queue.enabled()).thenReturn(true);
+        subscribe(ALICE);
+        subscribe(BOB);
+        Visit alice = visit(ALICE, Duration.ofMinutes(100));
+        Visit bob = visit(BOB, Duration.ofMinutes(100));
+        Visit carol = visit(CAROL, Duration.ofMinutes(100)); // 아직 허용 전 → 줄에도 넣지 않음
+
+        mvc.perform(sendDue()).andExpect(status().isOk())
+                .andExpect(jsonPath("$.due").value(3))
+                .andExpect(jsonPath("$.queued").value(2))
+                .andExpect(jsonPath("$.sent").value(0));
+        mvc.perform(sendDue()).andExpect(jsonPath("$.queued").value(0)); // 줄에 넣은 건 다시 넣지 않음
+
+        verify(sender, never()).send(any(), any());
+        verify(queue).send(alice.getId());
+        verify(queue).send(bob.getId());
+        verify(queue, times(2)).send(any());
+        assertThat(visits.findById(alice.getId()).orElseThrow().getNotifiedAt()).isNotNull(); // 줄에 넣은 건 '보냄'으로 표시
+        assertThat(visits.findById(carol.getId()).orElseThrow().getNotifiedAt()).isNull();
+    }
+
+    @Test
+    void 줄에서_온_기록_하나를_그_사람_브라우저에_보냄() throws Exception {
+        subscribe(ALICE);
+        Visit alice = visit(ALICE, Duration.ofMinutes(100));
+        when(sender.send(any(), any())).thenReturn(201);
+
+        mvc.perform(sendOne(alice.getId())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.sent").value(1));
+        verify(sender, times(1)).send(any(), any());
+    }
+
+    @Test
+    void 줄에서_온_요청도_비밀_값이_틀리면_403_없는_기록은_404() throws Exception {
+        Visit alice = visit(ALICE, Duration.ofMinutes(100));
+        mvc.perform(post("/internal/push/visits/{id}/send", alice.getId())).andExpect(status().isForbidden());
+        mvc.perform(post("/internal/push/visits/{id}/send", alice.getId()).header("X-Cron-Secret", "wrong")).andExpect(status().isForbidden());
+        mvc.perform(sendOne(UUID.randomUUID())).andExpect(status().isNotFound());
+        verify(sender, never()).send(any(), any());
+    }
+
+    @Test
+    void 그사이_답했거나_취소한_기록은_보내지_않음() throws Exception {
+        subscribe(ALICE);
+        subscribe(BOB);
+        Visit answered = visit(ALICE, Duration.ofMinutes(100));
+        answered.answer(true, true, true, Instant.now());
+        visits.save(answered);
+        Visit cancelled = visit(BOB, Duration.ofMinutes(100));
+        cancelled.cancel(Instant.now());
+        visits.save(cancelled);
+
+        mvc.perform(sendOne(answered.getId())).andExpect(status().isOk()).andExpect(jsonPath("$.sent").value(0));
+        mvc.perform(sendOne(cancelled.getId())).andExpect(status().isOk()).andExpect(jsonPath("$.sent").value(0));
+        verify(sender, never()).send(any(), any());
+    }
+
+    @Test
+    void 일시_오류뿐이면_503으로_다시_보내게_만료된_구독은_지움() throws Exception {
+        subscriptions.save(new PushSubscription(ALICE, FCM, P256DH, AUTH, Instant.now()));
+        subscriptions.save(new PushSubscription(BOB, "https://web.push.apple.com/test-endpoint", P256DH, AUTH, Instant.now()));
+        Visit alice = visit(ALICE, Duration.ofMinutes(100));
+        Visit bob = visit(BOB, Duration.ofMinutes(100));
+        when(sender.send(any(), any())).thenAnswer(inv -> ((PushSubscription) inv.getArgument(0)).getUserId().equals(ALICE) ? 410 : 503);
+
+        mvc.perform(sendOne(alice.getId())).andExpect(status().isOk()).andExpect(jsonPath("$.removed").value(1));
+        mvc.perform(sendOne(bob.getId())).andExpect(status().isServiceUnavailable()); // Lambda가 실패로 보고 SQS가 6분 뒤 다시
+        assertThat(subscriptions.count()).isEqualTo(1);
     }
 }
