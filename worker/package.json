@@ -1,0 +1,19 @@
+{
+  "name": "osaka-lunch-push-worker",
+  "private": true,
+  "description": "SQS에 쌓인 '다녀왔어요?' 알림을 하나씩 서버에 보내게 하는 Lambda 작업자 (1월 기술 과제 ④, 12/14)",
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && esbuild src/handler.ts --bundle --platform=node --target=node24 --format=cjs --outfile=dist/index.js",
+    "template": "npm run build && node scripts/make-template.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.165",
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
