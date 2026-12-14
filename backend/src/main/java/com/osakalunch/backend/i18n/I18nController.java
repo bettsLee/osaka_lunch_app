@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.core.JacksonException;
 
 import java.io.IOException;
 import java.time.Duration;
@@ -36,7 +37,7 @@ public class I18nController {
         }
         try {
             return ResponseEntity.ok().cacheControl(CacheControl.maxAge(Duration.ofHours(1)).cachePublic()).body(service.get(lang));
-        } catch (Translator.TranslationFailed | IOException e) {
+        } catch (Translator.TranslationFailed | IOException | JacksonException e) { // Jackson 3: JSON 오류는 IOException이 아님
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "번역하지 못했어요");
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

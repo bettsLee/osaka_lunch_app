@@ -1,10 +1,10 @@
 package com.osakalunch.backend.share;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -47,7 +47,7 @@ class ShareLinkControllerTest {
         String res = mvc.perform(create("{\"shopIds\":[\"J001105962\",\"J002\",\"J001105962\"]}"))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
-        String code = json.readTree(res).get("code").asText();
+        String code = json.readTree(res).get("code").asString();
         assertThat(code).matches("[A-Za-z0-9]{6}");
 
         mvc.perform(get("/api/share-links/" + code)) // 받은 사람은 로그인 없이
