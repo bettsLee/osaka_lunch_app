@@ -12,7 +12,7 @@ import java.util.Objects;
 
 /**
  * 하루 사용량 한 줄 = 오사카 날짜 × 종류 (supabase/migrations/016_daily_usage.sql).
- * 읽고 쓰는 건 DailyQuota가 SQL로 함. 이 클래스는 테스트 DB에 같은 표를 만들려고 둠
+ * 읽고 쓰는 건 DbDailyQuota가 SQL로 함. 이 클래스는 테스트 DB에 같은 표를 만들려고 둠
  */
 @Entity
 @Table(name = "daily_usage")
