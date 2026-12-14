@@ -1,7 +1,8 @@
 package com.osakalunch.backend.menu;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -94,7 +95,7 @@ public class MenuHintClient {
                 JsonNode cand = call(shop, lang, left).path("candidates").path(0);
                 StringBuilder text = new StringBuilder();
                 for (JsonNode part : cand.path("content").path("parts")) {
-                    if (!part.path("thought").asBoolean(false)) text.append(part.path("text").asText(""));
+                    if (!part.path("thought").asBoolean(false)) text.append(part.path("text").asString(""));
                 }
                 JsonNode meta = cand.path("groundingMetadata");
                 if (!meta.path("groundingChunks").isEmpty()) { // 구글 지도에서 찾은 답
@@ -107,7 +108,7 @@ public class MenuHintClient {
             } catch (HttpTimeoutException e) {
                 log.warn("대표 메뉴 시간 초과 {} {}ms {}번째", shop.getId(), elapsedMs(started), attempt);
                 break; // 시간을 다 씀
-            } catch (IOException e) {
+            } catch (IOException | JacksonException e) { // Jackson 3: JSON 오류는 IOException이 아님
                 log.warn("대표 메뉴 실패 {} {}번째: {}", shop.getId(), attempt, e.getMessage());
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
@@ -160,8 +161,8 @@ public class MenuHintClient {
         Map<String, MenuHint.Source> out = new LinkedHashMap<>();
         for (JsonNode chunk : metadata.path("groundingChunks")) {
             JsonNode maps = chunk.path("maps");
-            String uri = maps.path("uri").asText("");
-            String title = maps.path("title").asText("");
+            String uri = maps.path("uri").asString("");
+            String title = maps.path("title").asString("");
             if (uri.startsWith("https://") && !title.isBlank() && out.size() < MAX_SOURCES) {
                 out.putIfAbsent(uri, new MenuHint.Source(title, uri));
             }
@@ -172,7 +173,7 @@ public class MenuHintClient {
     /** 첫 번째 구글 지도 장소의 가게 ID ('places/ChIJ…' 이면 앞부분을 뗌). 사진을 받을 때 씀 */
     static String placeId(JsonNode metadata) {
         for (JsonNode chunk : metadata.path("groundingChunks")) {
-            String id = chunk.path("maps").path("placeId").asText("").replaceFirst("^places/", "");
+            String id = chunk.path("maps").path("placeId").asString("").replaceFirst("^places/", "");
             if (id.matches("[A-Za-z0-9_-]{10,300}")) return id;
         }
         return null;

@@ -1,8 +1,9 @@
 package com.osakalunch.backend.i18n;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -138,7 +139,7 @@ public class Translator {
             try {
                 Map<String, String> out = parse(json, call(PROMPT.formatted(languageName(lang), json.writeValueAsString(todo))));
                 if (out != null) good.putAll(valid(todo, out));
-            } catch (IOException e) {
+            } catch (IOException | JacksonException e) { // Jackson 3: JSON 오류는 IOException이 아님
                 // 다음 시도에서 다시 (끝내 안 되면 이 묶음은 빠지고, 전체가 MIN_DONE 미만이면 실패)
             }
         }
@@ -203,7 +204,7 @@ public class Translator {
             if (res.statusCode() != 200) throw new IOException("Gemini 오류 " + res.statusCode());
             StringBuilder text = new StringBuilder();
             for (JsonNode part : json.readTree(res.body()).path("candidates").path(0).path("content").path("parts")) {
-                if (!part.path("thought").asBoolean(false)) text.append(part.path("text").asText(""));
+                if (!part.path("thought").asBoolean(false)) text.append(part.path("text").asString(""));
             }
             return text.toString();
         }
@@ -218,7 +219,7 @@ public class Translator {
         try {
             return json.readValue(text.substring(start, end + 1), new TypeReference<LinkedHashMap<String, String>>() {
             });
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             return null;
         }
     }
