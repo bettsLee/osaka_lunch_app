@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -24,7 +25,8 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * 알림 허용한 브라우저 저장(화면이 부름)과 '보낼 알림 보내기'(Supabase 예약 · GitHub Actions가 부름)
+ * 알림 허용한 브라우저 저장(화면이 부름)과 '보낼 알림 보내기'(Supabase 예약 · GitHub Actions가 부름),
+ * 줄(SQS)에서 꺼낸 알림 하나 보내기(AWS Lambda가 부름, 12/14 OL-103)
  */
 @RestController
 public class PushController {
@@ -77,13 +79,30 @@ public class PushController {
     /** 보낼 알림 보내기. Supabase 예약 · GitHub Actions만 아는 비밀 값(X-Cron-Secret)이 맞아야 함 */
     @PostMapping("/internal/push/send-due")
     public PushJob.Result sendDue(@RequestHeader(value = "X-Cron-Secret", required = false) String secret) {
+        checkSecret(secret);
+        return job.run(Instant.now());
+    }
+
+    /**
+     * 줄(SQS)에서 꺼낸 기록 하나 보내기. AWS Lambda가 같은 비밀 값(X-Cron-Secret)으로 부름.
+     * 일시 오류뿐이면 503 → Lambda가 실패로 알리고 SQS가 6분 뒤 다시 줌 (3번 넘으면 DLQ)
+     */
+    @PostMapping("/internal/push/visits/{id}/send")
+    public ResponseEntity<PushJob.Result> sendOne(@RequestHeader(value = "X-Cron-Secret", required = false) String secret,
+                                                  @PathVariable UUID id) {
+        checkSecret(secret);
+        PushJob.Result r = job.sendOne(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        boolean retry = r.sent() == 0 && r.failed() > 0;
+        return ResponseEntity.status(retry ? HttpStatus.SERVICE_UNAVAILABLE : HttpStatus.OK).body(r);
+    }
+
+    private void checkSecret(String secret) {
         if (cronSecret.isBlank() || !sender.ready()) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "알림 설정(PUSH_CRON_SECRET · VAPID 키)이 없어요");
         }
         if (secret == null || !MessageDigest.isEqual(secret.getBytes(StandardCharsets.UTF_8), cronSecret.getBytes(StandardCharsets.UTF_8))) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
-        return job.run(Instant.now());
     }
 
     static boolean knownPushService(String endpoint) {

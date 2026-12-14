@@ -23,6 +23,8 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-validation'
 	implementation 'org.springframework.boot:spring-boot-starter-security-oauth2-resource-server' // 4.0에서 이름 앞에 security-
 	implementation 'org.springframework.boot:spring-boot-starter-data-redis' // 12/14 OL-102: 하루 한도를 Redis로 셈 (SPRING_DATA_REDIS_URL이 있을 때만)
+	implementation platform('software.amazon.awssdk:bom:2.60.4') // 12/14 OL-103: '다녀왔어요?' 알림을 SQS 줄에 넣음 (PUSH_QUEUE_URL이 있을 때만)
+	implementation 'software.amazon.awssdk:sqs'
 	runtimeOnly 'org.postgresql:postgresql'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test' // 4.0부터 기술마다 테스트 starter (@AutoConfigureMockMvc)
