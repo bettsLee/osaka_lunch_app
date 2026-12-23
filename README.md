@@ -15,9 +15,11 @@
 ![Next.js](https://img.shields.io/badge/Next.js_15-000000?logo=nextdotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot_3.5-6DB33F?logo=springboot&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot_4.2-6DB33F?logo=springboot&logoColor=white)
 ![Java](https://img.shields.io/badge/Java_17-007396?logo=openjdk&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase_PostgreSQL-3FCF8E?logo=supabase&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-FF4438?logo=redis&logoColor=white)
+![AWS](https://img.shields.io/badge/AWS-232F3E)
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
 ![Gemini](https://img.shields.io/badge/Gemini-8E75B2?logo=googlegemini&logoColor=white)
 ![Google Maps Platform](https://img.shields.io/badge/Google_Maps_Platform-4285F4?logo=googlemaps&logoColor=white)
@@ -47,12 +49,16 @@
 ```mermaid
 flowchart LR
   HP[핫페퍼 API] -->|하루 2번 GitHub Actions| COL[Python 수집]
-  COL --> AI[Gemini로 가게 글 정리]
+  COL --> AI[Gemini로 가게 글 정리 · 주 1번]
   AI --> DB[(Supabase PostgreSQL)]
   DB -->|가게 목록은 바로 읽기 · RLS| WEB[Next.js 프론트엔드 · Vercel]
   WEB -->|방문 기록 · 대표 메뉴 요청 · JWT| API[Spring Boot API · Render]
   API --> DB
   API -->|그때그때 묻고 저장 안 함| GM[Gemini + 구글 지도 그라운딩 · 장소 API]
+  API -->|하루 한도 세기| RD[(Redis · Upstash)]
+  API -->|보낼 알림 번호| Q[AWS SQS]
+  Q --> L[Lambda 작업자] -->|한 건씩 발송 요청| API
+  Q -->|3번 실패| DLQ[DLQ · 경보 메일]
   CRON[DB 예약 실행 pg_cron] -->|점심 뒤 알림 · 점심 시간 서버 깨우기| API
   API -->|웹 푸시| WEB
   WEB --> AMP[Amplitude 지표]
@@ -61,9 +67,10 @@ flowchart LR
 | 영역 | 기술 | 역할 |
 | --- | --- | --- |
 | 프론트엔드 | Next.js 15, TypeScript, Tailwind CSS (Vercel) | 위치 기반 목록·룰렛·지도(MapLibre, OpenFreeMap), PWA, 웹 푸시 수신 |
-| 백엔드 | Spring Boot 3.5.16, Java 17, Spring Security, JPA (Render) | 방문 기록, 알림 발송, 다국어 문구, 공유 링크, 구글 지도 대표 메뉴·사진 전달 (저장하지 않음) |
+| 백엔드 | Spring Boot 4.2, Java 17, Spring Security, JPA (Render) | 방문 기록, 알림 발송, 다국어 문구, 공유 링크, 구글 지도 대표 메뉴·사진 전달 (저장하지 않음) |
 | DB | Supabase PostgreSQL | 가게·방문·알림 구독 데이터, RLS, 익명 로그인, pg_cron 예약 |
-| 수집·AI | Python, Gemini (GitHub Actions) | 오사카 시내 12개 지역 가게 약 4,300곳을 하루 2번 수집하고, 소개 글이 바뀐 가게만 AI로 정리 |
+| 수집·AI | Python, Gemini (GitHub Actions) | 오사카 시내 12개 지역 가게 약 4,300곳을 하루 2번 수집하고, 소개 글이 바뀐 가게만 주 1번 AI로 정리 |
+| 한도 · 알림 큐 | Redis (Upstash), AWS SQS · Lambda · CloudWatch · SNS | 하루 호출 한도 세기, 알림 비동기 발송 · 재시도 · 실패 경보. AWS 구성은 CloudFormation 파일로 관리 |
 | 운영 | GitHub Actions, Amplitude | CI, 배포 후 버전 확인, 퍼널·재방문·유입 경로 지표 |
 
 ### 읽기와 쓰기를 나눈 이유
@@ -78,7 +85,7 @@ flowchart LR
 
 핫페퍼의 가게 소개 글을 정규식으로 읽었을 때, 영업 요일을 모두 맞힌 가게는 40%에 그쳤습니다. 그래서 Gemini로 글을 정리하고 직접 만든 정답지 30곳과 비교해, 요일 판정 정확도를 40%에서 100%로, 990엔 판정을 87%에서 100%로 올렸습니다.
 
-전체 가게에 적용한 뒤 무작위로 20곳을 다시 확인한 결과 19곳이 일치했습니다. 나머지 1곳은 그사이 가게 글이 바뀐 경우였습니다. 지금은 글이 바뀐 가게만 다시 처리해 AI 비용을 하루 약 $0.15로 유지하고 있습니다. (구현은 [기술 1](#1-ai-정리-파이프라인-정확도--비용--실패를-함께-관리))
+전체 가게에 적용한 뒤 무작위로 20곳을 다시 확인한 결과 19곳이 일치했습니다. 나머지 1곳은 그사이 가게 글이 바뀐 경우였습니다. 글이 바뀐 가게만 다시 처리해 AI 비용을 하루 약 $0.15로 유지했고, 사용자가 줄어든 12월 21일부터는 AI 정리만 주 1번으로 줄였습니다. 가게 목록 수집은 이용 조건(24시간 안 갱신) 때문에 하루 2번 그대로입니다. (구현은 [기술 1](#1-ai-정리-파이프라인-정확도--비용--실패를-함께-관리))
 
 ### 2. 기준 가격을 1,000엔이 아닌 990엔으로
 
@@ -131,14 +138,14 @@ flowchart LR
 - 가게 목록은 서버를 거치지 않고 Supabase에서 바로 읽습니다.
 - 룰렛이 도는 동안 서버의 `/health`를 불러 깨우고, 같은 시간에 뽑힌 가게의 대표 메뉴도 미리 물어 둡니다(prefetch).
 - '여기 갈래요'는 브라우저 보관함(outbox, localStorage)에 먼저 넣고 뒤에서 보냅니다. 기록 ID(UUID)를 브라우저가 만들기 때문에, 서버가 잠들어 같은 요청을 다시 보내도 한 번만 저장됩니다(멱등). 3일이 지난 기록은 버립니다. ([`frontend/lib/api.ts`](frontend/lib/api.ts))
-- 점심 시간(10:00~17:50)에는 DB 예약 실행이 10분마다 서버를 깨웁니다.
+- DB 예약 실행이 7:00~23:50에 10분마다 서버를 깨웁니다. 처음에는 점심 시간(10:00~17:50)만이었는데, 출시 뒤 대표 메뉴를 못 받은 6번 중 5번이 그 시간 밖이어서 늘렸습니다.
 
 ### 3. '다녀왔어요?' 웹 푸시
 
 [`push/PushJob.java`](backend/src/main/java/com/osakalunch/backend/push/PushJob.java) · [`push/WebPushCrypto.java`](backend/src/main/java/com/osakalunch/backend/push/WebPushCrypto.java) · [`visit/VisitRepository.java`](backend/src/main/java/com/osakalunch/backend/visit/VisitRepository.java)
 
 - **문제**: 알림이 한 번도 나가지 않았습니다. 실행 기록을 보니 15분마다 돌아야 할 GitHub Actions 예약이 실제로는 하루 2번쯤만 실행되고 있었습니다.
-- **해결**: 예약 실행을 Supabase pg_cron으로 옮기고 GitHub Actions는 예비로 남겼습니다. 두 곳이 동시에 불러도 같은 기록에 두 번 보내지 않도록, 보낼 대상을 고르는 쿼리에 비관적 락(`PESSIMISTIC_WRITE`)을 걸었습니다. 알림을 끈 브라우저(404 · 410)의 구독은 지우고, 일시적 실패만 다음 실행에서 다시 보냅니다.
+- **해결**: 예약 실행을 Supabase pg_cron으로 옮기고 GitHub Actions는 예비로 남겼습니다. 두 곳이 동시에 불러도 같은 기록에 두 번 보내지 않도록, 보낼 대상을 고르는 쿼리에 비관적 락(`PESSIMISTIC_WRITE`)을 걸었습니다. 알림을 끈 브라우저(404 · 410)의 구독은 지웁니다. 일시적 실패를 다시 보내는 일은 [큐](#10-알림-발송을-큐로-실패를-놓치지-않기)로 옮겼습니다.
 - **직접 구현**: Web Push 내용 암호화(RFC 8291 aes128gcm: ECDH → HKDF → AES-GCM)와 VAPID 인증(ES256 JWT)을 라이브러리 없이 Java 표준 API로 만들고, RFC에 나온 예시 값과 암호문이 같은지 테스트합니다. 구독을 저장할 때는 브라우저 공개 키가 P-256 곡선 위의 점인지 확인합니다.
 
 ### 4. 느린 외부 AI를 기다리는 화면
@@ -148,7 +155,7 @@ flowchart LR
 구글 지도 그라운딩 응답은 중간값 약 5.5초, 길면 10초가 넘게 걸립니다.
 
 - **시간 예산 안에서만 재시도**: 전체 20초 안에서, 답에 구글 지도 근거(`groundingChunks`)가 없을 때만 한 번 더 묻습니다. 남은 시간이 4초보다 적거나 이미 시간 초과로 끝났다면 다시 묻지 않습니다.
-- **비용 한도**: 그라운딩 무료 범위(월 5,000회)에 맞춰 하루 150회(오사카 날짜 기준) 한도를 두고, 재시도도 같은 한도에서 셉니다. 사진은 장소 API 필드 마스크를 `photos`로만 좁혀 가장 낮은 요금 등급을 쓰고, 하루 33장(월 무료 1,000장 이내)으로 막습니다. 카드마다 6장을 잡아 두었다가, 사진이 적은 가게는 실제로 받은 장 수만 한도에서 뺍니다. 쓴 수는 서버 메모리가 아니라 DB에 세서, 무료 서버가 쉬었다 다시 켜져도 그날 한도가 처음부터 다시 열리지 않습니다.
+- **비용 한도**: 그라운딩 무료 범위(월 5,000회)에 맞춰 하루 150회(오사카 날짜 기준) 한도를 두고, 재시도도 같은 한도에서 셉니다. 사진은 장소 API 필드 마스크를 `photos`로만 좁혀 가장 낮은 요금 등급을 쓰고, 하루 33장(월 무료 1,000장 이내)으로 막습니다. 카드마다 6장을 잡아 두었다가, 사진이 적은 가게는 실제로 받은 장 수만 한도에서 뺍니다. 쓴 수는 서버 메모리가 아니라 밖(처음에는 DB, 지금은 [Redis](#9-하루-한도-카운터-db-잠금에서-redis로))에 세서, 무료 서버가 쉬었다 다시 켜져도 그날 한도가 처음부터 다시 열리지 않습니다.
 - **저장하지 않기**: 응답에 `Cache-Control: no-store`를 붙여 브라우저와 중간 서버도 보관하지 않습니다.
 - **화면**: 기다리는 문구를 0 · 4 · 9 · 15초에 바꾸고 진행 막대와 주문 팁을 보여 줍니다. 답이 오면 1.2초 동안 높이를 유지했다가 줄여서, 아래 버튼이 갑자기 올라가 잘못 눌리지 않게 했습니다.
 
@@ -174,7 +181,7 @@ flowchart LR
 - **문제**: 2026년 11월 17일, JDK 취약점 Java4Shell(CVE-2026-114938)이 공개됐습니다. AVX-512 VBMI를 지원하는 x86 CPU에서, JDK의 빠른 Base64 디코더가 조작된 입력을 받으면 버퍼 밖에 데이터를 씁니다. Java 17.0.6 이상이 해당합니다.
 - **판단**: 서버가 쓰는 Temurin 17은 패치 빌드가 확인되지 않았고, Render 서버의 CPU 종류는 확인할 수 없었습니다. 코드에서 `java.util.Base64`로 외부 입력을 푸는 곳은 웹 푸시 구독 키 한 곳뿐이라 위험은 낮다고 봤지만, 막는 비용이 작아서 바로 막았습니다.
 - **조치**: 먼저 서버 시작 옵션 `-XX:-UseBASE64Intrinsics`로 문제가 된 빠른 경로만 껐습니다(11/18). Temurin 패치 빌드(17.0.21.1+2)가 나온 뒤에는 서버 이미지 태그를 그 버전으로 고정하고 옵션을 뺐습니다(11/23). 태그를 고정한 건 예전 이미지 캐시를 다시 쓰지 않게 하기 위해서이고, 백엔드 CI가 서버 이미지를 직접 빌드해 실제 자바 버전을 PR 화면에 남기도록 했습니다.
-- **의존성**: Spring Boot를 3.5.0에서 3.5.16(Spring Framework 6.2.19 · Spring Security 6.5.11 · Tomcat 10.1.55)으로 올렸습니다. 3.5대의 마지막 무료 버전입니다. 3.5의 무료 지원이 2026년 6월에 끝나서, 4.x로 옮기는 것을 다음 과제로 두었습니다.
+- **의존성**: Spring Boot를 3.5.0에서 3.5.16(Spring Framework 6.2.19 · Spring Security 6.5.11 · Tomcat 10.1.55)으로 올렸습니다. 3.5대의 마지막 무료 버전입니다. 3.5의 무료 지원은 2026년 6월에 끝나서, 12월 14일에 4.2.0으로 옮겼습니다. starter 이름 변경(web → webmvc 등)과 Jackson 3(패키지 이름, 예외가 unchecked로 바뀜)에 맞춰 코드를 고치고, 테스트가 모두 통과한 뒤 배포했습니다.
 
 ### 8. 마스코트 애니메이션: 가볍게, 끌 수 있게
 
@@ -184,6 +191,42 @@ flowchart LR
 - 달리기는 엉덩이와 어깨를 축으로 팔다리를 CSS 애니메이션으로 흔듭니다. 처음에는 몸통의 기울기(SVG `transform` 속성)와 통통 뛰는 CSS 애니메이션을 한 `<g>`에 두었는데, 헤드리스 크롬으로 화면을 점검하다 몸통이 그려지지 않는 것을 발견해 두 요소로 나눴습니다.
 - 휴대폰에서 '동작 줄이기'를 켠 사람에게는 모든 움직임을 멈춥니다(`prefers-reduced-motion`). 첫 화면은 세로 760px 이하 화면에서 글자 · 간격 · 식권을 줄여, 아이폰 SE 크기(375×667)에서도 시작 버튼이 첫 화면 안에 보이게 했습니다. 처음에는 식권을 아예 뺐는데, 노트북 브라우저에서 식권이가 안 보여서 작게 남기는 쪽으로 바꿨습니다.
 - 첫 화면 7세그먼트 전광판의 숫자는 앱의 가격 한도 값에서 그려서, 한도가 바뀌어도 그림을 다시 만들 필요가 없습니다.
+
+### 9. 하루 한도 카운터: DB 잠금에서 Redis로
+
+[`menu/RedisDailyQuota.java`](backend/src/main/java/com/osakalunch/backend/menu/RedisDailyQuota.java) · [`menu/DbDailyQuota.java`](backend/src/main/java/com/osakalunch/backend/menu/DbDailyQuota.java) · [`loadtest/`](loadtest/README.md)
+
+- **문제**: 동시에 들어온 요청이 한도를 넘지 않도록 그날의 줄을 `select … for update`로 잠그고 셌습니다. 숫자는 정확하지만, 요청이 몰리면 모두 같은 줄 앞에서 기다립니다.
+- **해결**: 읽기 → 계산 → 더하기를 Lua 스크립트 하나로 묶어 Redis에서 한 번에 처리합니다. `DailyQuota` 인터페이스 뒤에 두 구현을 두고, 같은 테스트(스레드 8개로 요청 40개, 한도 10 → 정확히 10개만 통과)로 둘 다 확인합니다. Redis 주소가 없으면 DB로 셉니다.
+- **결과**: k6로 같은 컴퓨터 · 같은 조건에서 번갈아 재서 처리량은 초당 1,366 → 2,419건(약 1.8배), p95는 61.4 → 31.8ms(약 절반)였습니다. 전후 비교용 숫자이고 운영 서버의 성능은 아닙니다. 지금 사용량에서는 체감 차이가 없습니다.
+- **배운 것**: Redis에 연결하지 못하면 요금을 지키기 위해 막는 쪽으로 만들었습니다. 운영에 켠 날 접속 주소가 잘못돼 사진과 대표 메뉴가 모두 막혔고, 로그 한 줄로 원인을 찾아 고쳤습니다.
+
+### 10. 알림 발송을 큐로: 실패를 놓치지 않기
+
+[`push/PushQueue.java`](backend/src/main/java/com/osakalunch/backend/push/PushQueue.java) · [`worker/src/handler.ts`](worker/src/handler.ts) · [`infra/`](infra/README.md)
+
+- **문제**: 서버가 직접 보낼 때는 계속 실패하는 알림이 있어도 로그를 보기 전에는 알 수 없었습니다.
+- **해결**: 서버는 보낼 기록을 고르고 '보냄'으로 표시한 뒤 SQS에 번호만 넣습니다. Lambda가 하나씩 서버에 발송을 요청하고, 실패하면 6분 뒤 다시, 3번 실패하면 DLQ로 옮겨 메일로 알립니다.
+- **커밋된 뒤에만 넣기**: 큐에 넣은 메시지는 롤백할 수 없습니다. 먼저 넣고 DB 저장이 실패하면 같은 알림이 두 번 갈 수 있어서, `@TransactionalEventListener`로 커밋된 뒤에만 넣습니다. 반대로 커밋 뒤 큐에 넣다가 실패하면 그 알림은 빠집니다. 앱을 열면 같은 질문이 나오기 때문에 두 번 보내는 것보다 낫다고 판단했습니다.
+- **확인**: 운영에서 읽을 수 없는 메시지를 일부러 넣어, 3번 실패 → DLQ → 경보 메일까지 약 20분 만에 이어지는 것을 확인했습니다(12/22).
+- 지금 규모에 꼭 필요한 구조는 아닙니다. 실패 처리 구조를 직접 만들고 검증해 보는 것이 목적이었습니다.
+
+## 출시 후 숫자와 배운 것
+
+2026년 11월 29일에 출시해 오사카 거주자 커뮤니티에 소개했습니다. 아래는 3주간(11/29~12/19)의 숫자입니다. 익명 로그인까지 된 사용자만 세고, 개발자 기기는 뺐습니다.
+
+| 항목 | 사람 수 |
+| --- | --- |
+| 사용자 | 60명 (이 중 첫 주 45명) |
+| 결과 카드를 본 사람 | 45명 |
+| 룰렛을 돌린 사람 | 19명 |
+| '여기 갈래요'를 누른 사람 | 6명 |
+| 도착이 기록된 사람 | 0명 |
+
+- **데이터로 고친 것**: 대표 메뉴 '정보 없음'이 35%(26번 중 9번)에서 11%(18번 중 2번)로 줄었습니다. '못 받음' 23%는 서버가 잠든 시간대가 원인이라 깨우는 시간을 늘렸습니다.
+- **아쉬운 것**: 글을 올린 날에만 사람이 왔고 다시 오는 사람이 적었습니다. 사용자가 원한 '무슨 메뉴를 얼마에'를 데이터와 약관의 한계로 확실하게 보여 주지 못했습니다.
+- **판단**: 첫 주 숫자를 보고 홍보를 멈췄고, 기능을 늘리는 대신 기술 면을 다졌습니다.
+- **다음에는**: 핵심 가치를 보여 줄 데이터를 충분히, 약관에 맞게 쓸 수 있는지 먼저 확인하고 시작합니다.
 
 ## 데이터와 보안
 
@@ -205,11 +248,12 @@ flowchart LR
 
 | 영역 | 도구 | 수 | 내용 |
 | --- | --- | --- | --- |
-| 백엔드 | JUnit, MockMvc | 64개 | CI에서 실제 PostgreSQL 16 컨테이너로 실행. Gemini · 장소 API 응답은 가짜로 바꿔 재시도 · 한도 · 시간 초과를 시험 |
-| 프론트엔드 | node:test | 70개 | 가격 판정, 도착 판정(GPS 오차 100m 넘으면 판단 안 함), 서버 응답 검증, 방문 보관함, 오사카 밖 좌표 거르기, 근처 가게 종류, 고른 거리 |
-| 배치 | unittest | 28개 | 점심 시간 규칙, 실패한 가게 처리(대부분 실패하면 멈춤), 24시간 지난 가게 이름 비우기 |
+| 백엔드 | JUnit, MockMvc | 81개 | CI에서 실제 PostgreSQL 16 컨테이너로 실행. Gemini · 장소 API 응답은 가짜로 바꿔 재시도 · 한도 · 시간 초과를 시험 |
+| 프론트엔드 | node:test | 71개 | 가격 판정, 도착 판정(GPS 오차 100m 넘으면 판단 안 함), 서버 응답 검증, 방문 보관함, 오사카 밖 좌표 거르기, 근처 가게 종류, 고른 거리 |
+| 알림 작업자 | Vitest | 8개 | 성공 · 재시도 · 건너뛰기 판단, 여러 개 중 실패한 메시지만 돌려주기 |
+| 배치 | unittest | 33개 | 점심 시간 규칙, 실패한 가게 처리(대부분 실패하면 멈춤), 24시간 지난 가게 이름 비우기 |
 
-- 프론트엔드 · 백엔드 CI가 따로 돌고, main에 머지되면 배포 확인이 이어서 돕니다. 배치 테스트는 아직 로컬에서만 돌립니다.
+- 프론트엔드 · 백엔드 CI가 따로 돌고, main에 머지되면 배포 확인이 이어서 돕니다. 배치와 알림 작업자 테스트는 아직 로컬에서만 돌립니다.
 - Gemini 질문을 바꿀지 판단하는 실험은 실험 브랜치에 push하면 도는 워크플로로 실제 API를 불러 비교합니다. 공개 로그에는 숫자만 남기고, main에는 머지하지 않습니다.
 
 ## 폴더 구조
@@ -218,7 +262,10 @@ flowchart LR
 frontend/   Next.js 프론트엔드 (components/ 화면, lib/ 화면 밖 로직과 테스트)
 backend/    Spring Boot API (visit · push · menu · i18n · share · opinion)
 batch/      핫페퍼 수집, AI 정리, 정답지 채점, 실험 스크립트 (Python)
-supabase/   DB 마이그레이션(001~015), 점검 쿼리
+worker/     알림 작업자 (AWS Lambda, TypeScript)
+infra/      알림 큐 AWS 구성 (CloudFormation)
+loadtest/   k6 부하 테스트 시나리오와 결과
+supabase/   DB 마이그레이션(001~018), 점검 쿼리
 .github/    CI, 수집, 알림, 배포 확인 워크플로
 ```
 
@@ -246,6 +293,7 @@ python3 batch/collect.py --dry-run
 ```bash
 cd frontend && npm test
 cd backend && ./gradlew test
+cd worker && npm test
 python3 -m unittest discover -s batch -p 'test_*.py'
 ```
 
@@ -261,8 +309,9 @@ python3 -m unittest discover -s batch -p 'test_*.py'
 - [x] MVP, 가게 수집, AI 정리 (2026.10)
 - [x] 결과 카드에 구글 지도 대표 메뉴 · 가격대 · 손님 사진, 가격 모르는 가게 보기 (2026.11)
 - [x] 첫 화면 식권 발매기 · 마스코트 식권이 (2026.11.23)
-- [ ] 지인 베타 6명 (2026.11.20~26, 11.24 설문) → 설문 반영 뒤 출시 (2026.11.30)
-- [ ] 출시 뒤 숫자를 보고 다음 개선 고르기 (A/B 테스트, 부하 테스트)
+- [x] 지인 베타 6명 (2026.11.20~26, 11.24 설문) → 설문 반영 뒤 출시 (2026.11.29)
+- [x] 출시 뒤 숫자를 보고 대표 메뉴 빈칸 · 서버 깨우는 시간 개선 (2026.12)
+- [x] Spring Boot 4.2, 부하 테스트, Redis 하루 한도, 알림 큐 · DLQ (2026.12)
 
 ## 데이터 출처
 
