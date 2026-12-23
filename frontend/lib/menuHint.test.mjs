@@ -38,7 +38,9 @@ test("메뉴 칸: 괄호 속 일본어 이름은 작은 글자로 나눔, 없으
   assert.deepEqual(splitDish("Gyoza (自家製餃子)"), { name: "Gyoza", original: "自家製餃子", price: null });
   assert.deepEqual(splitDish("마파두부 정식（麻婆豆腐定食）"), { name: "마파두부 정식", original: "麻婆豆腐定食", price: null });
   assert.deepEqual(splitDish("自家製餃子"), { name: "自家製餃子", original: null, price: null });
-  assert.deepEqual(splitDish("餃子(餃子)"), { name: "餃子(餃子)", original: null, price: null });
+  // 일본어 화면: 앞뒤가 같은 이름은 한 번만 (12/23, OL-106)
+  assert.deepEqual(splitDish("餃子(餃子)"), { name: "餃子", original: null, price: null });
+  assert.deepEqual(splitDish("自家製餃子定食 (自家製餃子定食) 950"), { name: "自家製餃子定食", original: null, price: 950 });
   assert.deepEqual(splitDish("(餃子)"), { name: "(餃子)", original: null, price: null });
 });
 
