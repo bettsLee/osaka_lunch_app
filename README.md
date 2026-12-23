@@ -144,8 +144,8 @@ flowchart LR
 
 [`push/PushJob.java`](backend/src/main/java/com/osakalunch/backend/push/PushJob.java) · [`push/WebPushCrypto.java`](backend/src/main/java/com/osakalunch/backend/push/WebPushCrypto.java) · [`visit/VisitRepository.java`](backend/src/main/java/com/osakalunch/backend/visit/VisitRepository.java)
 
-- **문제**: 알림이 한 번도 나가지 않았습니다. 실행 기록을 보니 15분마다 돌아야 할 GitHub Actions 예약이 실제로는 하루 2번쯤만 실행되고 있었습니다.
-- **해결**: 예약 실행을 Supabase pg_cron으로 옮기고 GitHub Actions는 예비로 남겼습니다. 두 곳이 동시에 불러도 같은 기록에 두 번 보내지 않도록, 보낼 대상을 고르는 쿼리에 비관적 락(`PESSIMISTIC_WRITE`)을 걸었습니다. 알림을 끈 브라우저(404 · 410)의 구독은 지웁니다. 일시적 실패를 다시 보내는 일은 [큐](#10-알림-발송을-큐로-실패를-놓치지-않기)로 옮겼습니다.
+- **제시간에 보내기**: 점심 뒤에 맞춰 가야 하는 알림이라, 실행 시각이 밀릴 수 있는 GitHub Actions 예약 대신 DB 예약 실행(pg_cron)으로 보냅니다. GitHub Actions는 예비로 두었습니다.
+- **두 번 보내지 않기**: 두 곳이 동시에 불러도 같은 기록에 두 번 보내지 않도록, 보낼 대상을 고르는 쿼리에 비관적 락(`PESSIMISTIC_WRITE`)을 걸었습니다. 알림을 끈 브라우저(404 · 410)의 구독은 지웁니다. 일시적 실패를 다시 보내는 일은 [큐](#10-알림-발송을-큐로-실패를-놓치지-않기)가 맡습니다.
 - **직접 구현**: Web Push 내용 암호화(RFC 8291 aes128gcm: ECDH → HKDF → AES-GCM)와 VAPID 인증(ES256 JWT)을 라이브러리 없이 Java 표준 API로 만들고, RFC에 나온 예시 값과 암호문이 같은지 테스트합니다. 구독을 저장할 때는 브라우저 공개 키가 P-256 곡선 위의 점인지 확인합니다.
 
 ### 4. 느린 외부 AI를 기다리는 화면
@@ -223,7 +223,7 @@ flowchart LR
 | '여기 갈래요'를 누른 사람 | 6명 |
 | 도착이 기록된 사람 | 0명 |
 
-- **데이터로 고친 것**: 대표 메뉴 '정보 없음'이 35%(26번 중 9번)에서 10%(21번 중 2번)로 줄었습니다. '못 받음' 23%는 서버가 잠든 시간대가 원인이라 깨우는 시간을 늘렸습니다.
+- **데이터로 고친 것**: 대표 메뉴 '못 받음' 23%는 서버가 잠든 시간대가 원인이라 깨우는 시간을 늘렸습니다.
 - **아쉬운 것**: 글을 올린 날에만 사람이 왔고 다시 오는 사람이 적었습니다. 사용자가 원한 '무슨 메뉴를 얼마에'를 데이터와 약관의 한계로 확실하게 보여 주지 못했습니다.
 - **판단**: 첫 주 숫자를 보고 홍보를 멈췄고, 기능을 늘리는 대신 기술 면을 다졌습니다.
 - **다음에는**: 핵심 가치를 보여 줄 데이터를 충분히, 약관에 맞게 쓸 수 있는지 먼저 확인하고 시작합니다.
