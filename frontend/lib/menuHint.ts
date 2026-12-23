@@ -106,7 +106,7 @@ export function readMenuHint(body: unknown): MenuHint {
 }
 
 // 메뉴 칸 (11/17 상권: "대표메뉴 문자가 너무 눈에 안 들어와"): '교자(自家製餃子)' → 큰 글자 '교자' + 작은 글자 '自家製餃子'
-// 괄호가 없거나(일본어 화면) 앞뒤가 같으면 그대로 한 줄
+// 괄호가 없으면 그대로 한 줄. 앞뒤가 같으면(일본어 화면) 이름을 한 번만 (12/23, OL-106)
 // 끝의 가격('라멘 (ラーメン) 900', '… ¥1,100엔')은 따로 (11/17 상권 "메뉴 칸마다 가격"). 50엔~3만 엔만
 export function splitDish(menu: string): { name: string; original: string | null; price: number | null } {
   let rest = menu.trim();
@@ -122,8 +122,10 @@ export function splitDish(menu: string): { name: string; original: string | null
     }
   }
   const m = /^(.+?)\s*[（(]([^()（）]+)[)）]$/.exec(rest);
-  if (!m || m[1].trim() === m[2].trim()) return { name: rest, original: null, price };
-  return { name: m[1].trim(), original: m[2].trim(), price };
+  if (!m) return { name: rest, original: null, price };
+  const name = m[1].trim();
+  const original = m[2].trim();
+  return { name, original: name === original ? null : original, price };
 }
 
 // 기다리는 동안 문구 (11/17 상권: "기다릴 때 문구도 시간에 따라 바뀌게"). 서버는 20초까지 물어봄 (지도를 안 보면 자동으로 한 번 더)

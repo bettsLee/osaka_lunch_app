@@ -115,8 +115,9 @@ export default function ResultCard(props: Props) {
         )}
       </div>
       {/* 가격을 읽은 핫페퍼 가게 글 원문 그대로 (번안 · 가공 금지, 10/24 리크루트 답). 예전 '가격 원문 보기'를 펼치지 않아도 보이게 */}
+      {/* flex-none: 카드 내용이 화면보다 길면 두 줄 자르기(line-clamp) 때문에 높이가 0으로 눌려 안 보였음 (12/23, OL-106) */}
       {shop.priceEvidence && (
-        <p className="-mt-1 line-clamp-2 text-[13px] leading-snug text-[#5F5E58]">
+        <p className="-mt-1 line-clamp-2 flex-none text-[13px] leading-snug text-[#5F5E58]">
           {t("result.priceSourceInline")}: 「{shop.priceEvidence}」
         </p>
       )}
