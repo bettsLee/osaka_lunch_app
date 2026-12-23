@@ -22,21 +22,22 @@ const ATTRIBUTION_STYLE = { fontFamily: "Roboto, Arial, Helvetica, sans-serif", 
 
 // 메뉴 칸: 이름은 크게, 일본어 이름 · 가격은 아래 (주문할 때 보여 주기). AI 추측은 점선으로 구분 (가격 없음)
 function Dishes({ menus, guess }: { menus: string[]; guess: boolean }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   return (
     <ul className="flex flex-wrap gap-2">
       {menus.map((m) => {
         const dish = splitDish(m);
+        const original = lang === "ja" ? null : dish.original; // 일본어 화면은 이름이 이미 일본어라 아래에 또 쓰지 않음 (12/23, OL-106)
         return (
           <li
             key={m}
             className={`flex flex-col rounded-xl px-3 py-2 ${guess ? "border border-dashed border-[#B9B6AC] bg-white" : "bg-[#F4F2EC]"}`}
           >
             <span className={`text-[16px] font-semibold leading-tight ${guess ? "text-[#4A4944]" : "text-[#1F1F1C]"}`}>{dish.name}</span>
-            {(dish.original || dish.price !== null) && (
+            {(original || dish.price !== null) && (
               <span className="text-[12px] leading-tight text-[#5F5E58]">
-                {dish.original && <span lang="ja">{dish.original}</span>}
-                {dish.original && dish.price !== null && " · "}
+                {original && <span lang="ja">{original}</span>}
+                {original && dish.price !== null && " · "}
                 {dish.price !== null && (
                   <span className="text-[13px] font-semibold text-[#1F1F1C]">{t("menu.dishPrice", { p: dish.price.toLocaleString("ja-JP") })}</span>
                 )}
