@@ -6,6 +6,13 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{ source: "/r/:code", destination: "/?ref=share&c=:code", permanent: false }];
   },
+  // 포트폴리오 링크 페이지 (12/29, OL-111). 앱 코드를 부르지 않는 HTML 두 장. 고칠 때는 portfolio/의 글을 고치고 build.py
+  async rewrites() {
+    return [
+      { source: "/portfolio", destination: "/portfolio/index.html" },
+      { source: "/portfolio/automation", destination: "/portfolio/automation.html" },
+    ];
+  },
 };
 
 export default withPWA({

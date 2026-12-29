@@ -63,7 +63,9 @@ class ShareLinkControllerTest {
     void 이상한_값은_400_로그인_없으면_401_하루_제한은_429() throws Exception {
         mvc.perform(create("{\"shopIds\":[]}")).andExpect(status().isBadRequest());
         mvc.perform(create("{\"shopIds\":[\"<script>\"]}")).andExpect(status().isBadRequest());
-        String eleven = "{\"shopIds\":[" + String.join(",", java.util.Collections.nCopies(11, "\"J1\"")) + "]}";
+        mvc.perform(create("{\"shopIds\":[null]}")).andExpect(status().isBadRequest());
+        mvc.perform(create("{\"shopIds\":[\"J1\",null]}")).andExpect(status().isBadRequest());
+        String eleven ="{\"shopIds\":[" + String.join(",", java.util.Collections.nCopies(11, "\"J1\"")) + "]}";
         mvc.perform(create(eleven)).andExpect(status().isBadRequest());
         mvc.perform(post("/api/share-links").contentType(MediaType.APPLICATION_JSON).content("{\"shopIds\":[\"J1\"]}"))
                 .andExpect(status().isUnauthorized());
