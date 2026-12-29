@@ -12,7 +12,7 @@ body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.75 Ja,"BIZ UDPGot
 h1,h2,h3,h4,p,ul,ol,dl,dd,figure{margin:0;padding:0}
 ol,ul{list-style:none}
 h2,h3,h4{text-wrap:balance}
-:root[data-lang=ja] :is(h2,h3,h4,p,.flow li){word-break:auto-phrase}
+:root[data-lang=ja] :is(h2,h3,h4,p,.flow li,.hub li){word-break:auto-phrase}
 .info i{font-style:normal;white-space:nowrap}
 a{color:var(--blue);text-underline-offset:.2em}
 a:focus-visible,button:focus-visible,.arch:focus-visible{outline:3px solid var(--edge);outline-offset:3px}
@@ -120,6 +120,24 @@ section{margin-top:60px}
 .room .when{margin-left:auto;background:#fff}
 .rooms .bx.me{justify-content:center;padding-left:26px}
 .rooms .bx.me small{margin-top:0}
+.part{font-size:18.5px;line-height:1.45;margin-bottom:14px}
+.rooms+.part{margin-top:52px;margin-bottom:2px}
+.part+.lead{margin-bottom:18px}
+/* 여러 정보가 한 방으로 모이는 그림 */
+.hub{display:grid;grid-template-columns:232px 56px minmax(0,1fr) 60px 236px}
+.hub>ul{display:grid;grid-auto-rows:1fr;gap:8px}
+.hub li{display:flex;align-items:center;gap:13px;border:1px solid var(--line);border-radius:10px;padding:7px 14px;font-size:13.5px;line-height:1.5;color:var(--body)}
+.hub li b{display:block;font-size:15.5px;line-height:1.4;color:var(--ink)}
+.ic{flex:none;width:22px;height:22px;fill:none;stroke:var(--blue);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.hub .bx{justify-content:center}
+.hub .bx.me{padding-left:22px}
+.hub .bx p{text-wrap:pretty}
+.hub .bx small{margin-top:0}
+.join{position:relative}
+.join svg{position:absolute;fill:none;stroke:var(--sub);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.join svg:first-child{left:7px;top:0;width:calc(100% - 15px);height:100%}
+.join svg:first-child path{vector-effect:non-scaling-stroke}
+.join svg+svg{right:7px;top:calc(50% - 7px);width:8px;height:14px}
 .lanes{display:grid;gap:14px}
 .lane .to{width:26px}
 .lane li:not(.to){padding:12px 11px;font-size:14px}
@@ -159,6 +177,8 @@ section{margin-top:48px}
 .flow br{display:none}
 .auto{gap:38px}
 .decided{padding:12px 12px 14px;gap:18px}
+.hub{display:flex;flex-direction:column}.hub>ul{grid-template-columns:1fr 1fr}.hub li{padding:9px 10px;gap:8px;font-size:13px}.hub li b{font-size:15px}.join{display:none}
+.hub .ar.n{align-self:center}.hub .bx.me,.hub .bx.cc{margin:0}
 .lanes{gap:30px}.lane li.room,.lane li.me{flex:none}.lane .to{width:18px}
 .lane li.room>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 12px}.decided .cols{display:none}
 .head{padding-top:26px}
