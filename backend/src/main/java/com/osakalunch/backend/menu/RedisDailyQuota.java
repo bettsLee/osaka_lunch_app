@@ -2,9 +2,13 @@ package com.osakalunch.backend.menu;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.NestedExceptionUtils;
+import org.springframework.data.redis.connection.RedisConnectionCommands;
+import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.RedisScript;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -46,13 +50,45 @@ public class RedisDailyQuota implements DailyQuota {
         this.redis = redis;
     }
 
+    /**
+     * 서버가 켜질 때 뒤에서 Redis에 미리 연결해 둠 (12/29, OL-110). 한 번 연결되면 계속 같은 연결을 씀.
+     * 연결은 처음 쓸 때 맺는데, 무료 서버는 CPU가 0.1개라 그 첫 연결(클래스 읽기 + 암호화 연결)이 2초를 넘겨 끊겼음
+     * → 서버가 켜진 뒤 처음 대표 메뉴를 연 사람은 메뉴를 못 봤음 (운영 기록 7일에서 5번 중 4번)
+     */
+    void connectInBackground() {
+        Thread t = new Thread(() -> connect(5, Duration.ofSeconds(3)), "redis-connect");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** 첫 번째는 느려서 끊기기 쉬움. 그사이 클래스를 읽어 둬서 다음 번에는 빨리 끝남 */
+    boolean connect(int tries, Duration pause) {
+        for (int i = 1; i <= tries; i++) {
+            long started = System.nanoTime();
+            try {
+                redis.execute((RedisCallback<String>) RedisConnectionCommands::ping);
+                log.info("Redis 연결됨 ({}번째, {}ms)", i, millisSince(started));
+                return true;
+            } catch (RuntimeException e) {
+                log.warn("Redis에 미리 연결하지 못함 ({}번째, {}ms): {}", i, millisSince(started), reason(e));
+            }
+            try {
+                Thread.sleep(pause.toMillis());
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return false;
+            }
+        }
+        return false;
+    }
+
     @Override
     public int take(LocalDate day, String kind, int want, int limit) {
         try {
             Long got = redis.execute(TAKE, List.of(key(day, kind)), String.valueOf(want), String.valueOf(limit), String.valueOf(KEEP_SECONDS));
             return got == null ? 0 : got.intValue();
         } catch (RuntimeException e) {
-            log.warn("하루 한도를 세지 못해 막음 ({}): {}", kind, e.getMessage());
+            log.warn("하루 한도를 세지 못해 막음 ({}): {}", kind, reason(e));
             return 0;
         }
     }
@@ -63,11 +99,20 @@ public class RedisDailyQuota implements DailyQuota {
         try {
             redis.execute(GIVE_BACK, List.of(key(day, kind)), String.valueOf(n));
         } catch (RuntimeException e) {
-            log.warn("하루 한도를 돌려주지 못함 ({}): {}", kind, e.getMessage());
+            log.warn("하루 한도를 돌려주지 못함 ({}): {}", kind, reason(e));
         }
     }
 
     private static String key(LocalDate day, String kind) {
         return "quota:" + kind + ":" + day;
+    }
+
+    private static long millisSince(long started) {
+        return Duration.ofNanos(System.nanoTime() - started).toMillis();
+    }
+
+    /** 바깥 메시지는 늘 'Unable to connect to Redis'라서 가장 안쪽 이유를 남김 (연결 시간 초과인지, 주소 문제인지) */
+    private static String reason(RuntimeException e) {
+        return NestedExceptionUtils.getMostSpecificCause(e).getMessage();
     }
 }

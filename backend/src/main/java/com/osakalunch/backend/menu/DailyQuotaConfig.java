@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -25,5 +26,13 @@ class DailyQuotaConfig {
         }
         log.info("하루 한도: Redis로 셈");
         return new RedisDailyQuota(redis.getObject());
+    }
+
+    /** 서버가 켜지자마자 Redis에 연결해 둠. 뒤에서 하니까 서버가 켜지는 시간은 그대로 (12/29, OL-110) */
+    @Bean
+    ApplicationRunner connectRedisAhead(DailyQuota quota) {
+        return args -> {
+            if (quota instanceof RedisDailyQuota redis) redis.connectInBackground();
+        };
     }
 }
