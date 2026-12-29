@@ -80,25 +80,47 @@ hero = f'''<header class="hero"><div><span class="tag">{t(a['tag'])}</span><h2 c
 <div><div class="shots">{"".join(f'<figure>{img(k, c)}<figcaption>{t(c)}</figcaption></figure>' for k, c in a['shots'])}</div></div></header>
 <p class="note">{t(a['note'])}</p>'''
 
-name = dict(me=AI_SEC["me"][0], cc=AI_SEC["cc"][0], sys=AI_SEC["sys"])
-RIGHT = '<svg class="ar w" width="86" height="16" viewBox="0 0 86 16" aria-hidden="true"><path d="M2 8H83"/><polyline points="77,2 84,8 77,14"/></svg>'
-BACK = '<svg class="ar w" width="116" height="40" viewBox="0 0 116 40" aria-hidden="true"><path d="M112 4L5 36"/><polyline points="10.500,27.500 4,36.300 14.600,39"/></svg>'
+# ---- 나와 Claude가 주고받는 그림: 왼쪽 = 본인, 오른쪽 = Claude. 칸은 순서대로 놓고, 화살표는 앞뒤 칸의 자리로 정함
+TALK = '<svg class="talk" viewBox="0 0 20 18" aria-hidden="true"><path d="M3 1.500h14a1.500 1.500 0 0 1 1.500 1.500v8.500a1.500 1.500 0 0 1-1.500 1.500H9l-4.500 3.700V13H3a1.500 1.500 0 0 1-1.500-1.500V3A1.500 1.500 0 0 1 3 1.500z"/></svg>'
+ARROW = dict(
+    side=(86, 16, "M2 8H83", "77,2 84,8 77,14"),            # 옆으로
+    cross=(116, 40, "M112 4L5 36", "10.500,27.500 4,36.300 14.600,39"),  # 다음 줄 건너편으로
+    down=(20, 34, "M10 3V30", "4,24 10,31 16,24"),          # 같은 쪽 아래로
+)
 DOWN = '<svg class="ar n" viewBox="0 0 20 26" aria-hidden="true"><path d="M10 2V23"/><polyline points="4,17 10,24 16,17"/></svg>'
-s = AI_SEC
-
-
-def step(i, who, h, p, tools):
-    return f'<div class="bx {who}"><em>{t(name[who])}</em><h4><i>{i}</i>{t(h)}</h4><p>{t(p)}</p><small>{tools}</small></div>'
-
-
-rows = ""
-for i, x in enumerate(s["steps"], 1):
-    rows += step(i, *x)
-    if i < len(s["steps"]):
-        rows += DOWN + (RIGHT if i % 2 else f"<span></span>{BACK}<span></span>")
 TO = '<li class="to" aria-hidden="true"></li>'
+
+
+def arrow(kind, row, col, flip=False):
+    w, h, path, head = ARROW[kind]
+    return (f'<svg class="ar w{" flip" if flip else ""}" style="grid-area:{row}/{col}" width="{w}" height="{h}" viewBox="0 0 {w} {h}" aria-hidden="true">'
+            f'<path d="{path}"/><polyline points="{head}"/></svg>')
+
+
+def duo(me, cc, steps, sys=None, cls="duo"):
+    """steps: (누가, 대화방, 언제, 제목, 설명, 쓰는 것). 대화방이 있으면 칸 위에 이름과 시간을 적음"""
+    who = dict(me=me[0], cc=cc[0], sys=sys)
+    out = f'<p class="who me"><b>{t(me[0])}</b>{t(me[1])}</p><p class="who cc"><b>{t(cc[0])}</b>{t(cc[1])}</p>'
+    row, last, full = 1, None, True
+    for i, (w, room, when, h, p, tools) in enumerate(steps, 1):
+        col = 1 if w == "me" else 3
+        if full or col == last:  # 새 줄
+            if last:
+                out += DOWN + (arrow("down", row + 1, col) if col == last else arrow("cross", row + 1, 2, flip=col == 3))
+            row, full = row + (2 if last else 1), False
+        else:
+            out += DOWN + arrow("side", row, 2, flip=col == 1)
+            full = True
+        head = f'<div class="room">{TALK}<b>{t(room)}</b>{t(when, cls="when")}</div>' if room else f'<em>{t(who[w])}</em>'
+        out += (f'<div class="bx {w}" style="grid-area:{row}/{col}">{head}<h4><i>{i}</i>{t(h)}</h4><p>{t(p)}</p>'
+                + (f'<small>{t(tools)}</small>' if tools else "") + "</div>")
+        last = col
+    return f'<div class="{cls}">{out}</div>'
+
+
+s = AI_SEC
 s_ai = f'''<section id="ai"><h3 class="h">{t(s['h'])}</h3><p class="lead">{t(s['lead'])} <span class="key">{t(KEY)}</span></p>
-<div class="duo"><p class="who me"><b>{t(s['me'][0])}</b>{t(s['me'][1])}</p><span class="who"></span><p class="who cc"><b>{t(s['cc'][0])}</b>{t(s['cc'][1])}</p>{rows}</div></section>'''
+{duo(s['me'], s['cc'], [(w, None, None, h, p, (x, x)) for w, h, p, x in s['steps']], s['sys'])}</section>'''
 
 d = DESIGN
 
@@ -116,11 +138,11 @@ s_des = f'''<section id="design"><h3 class="h">{t(d['h'])}</h3><div class="arch"
 
 
 def flow(x):
-    widest = max(x["flow"], key=lambda c: max(map(len, c[0].split("<br>"))))
-    chips = TO.join(f"<li{' class=wide' if c is widest and len(x['flow']) > 3 else ''}>{t(c, 'div')}</li>" for c in x["flow"])
     out = f'<div><h4>{t(x["h"])}{t(x["when"], cls="when") if "when" in x else ""}</h4>'
     if "p" in x:
         out += f'<p class="desc">{t(x["p"])}</p>'
+    widest = max(x["flow"], key=lambda c: max(map(len, c[0].split("<br>"))))
+    chips = TO.join(f"<li{' class=wide' if c is widest and len(x['flow']) > 3 else ''}>{t(c, 'div')}</li>" for c in x["flow"])
     out += f'<ol class="flow">{chips}{TO}<li class="me">{t(x["me"], "div")}</li></ol>'
     if "note" in x:
         links = "".join(f' <a href="{GH}/{u}">{n}</a>' for u, n in x.get("links", []))
@@ -138,8 +160,18 @@ auto = lambda items: f'<div class="auto">{"".join(flow(x) for x in items)}</div>
 s_ops = f'<section id="ops"><h3 class="h">{t(OPS["h"])}</h3>{auto(OPS["items"])}</section>'
 
 # ---- 실생활 자동화
-life = f'''<header class="head"><h2 class="t1">{t(LIFE['h'])}</h2><p class="t2">{t(LIFE['sub'])}</p><p class="lead">{t(LIFE['lead'])} <span class="key">{t(KEY)}</span></p></header>
-{auto(LIFE['items'])}'''
+job, tube, daily = LIFE["job"], LIFE["tube"], LIFE["daily"]
+
+
+def lane(name, when, todo, me):
+    return (f'<ol class="flow lane"><li class="room"><div><b>{TALK}{t(name)}</b>{t(when)}</div></li>{TO}'
+            + TO.join(f"<li>{t(x, 'div')}</li>" for x in todo) + f'{TO}<li class="me">{t(me, "div")}</li></ol>')
+
+
+life = f'''<header class="head"><h2 class="t1">{t(LIFE['h'])}</h2><p class="t2">{t(LIFE['sub'])}</p></header>
+<section id="job"><h3 class="h">{t(job['h'])}</h3><p class="lead">{t(job['lead'])} <span class="key">{t(KEY)}</span></p>{duo(job['me'], job['cc'], job['steps'], cls='duo rooms')}</section>
+<section id="youtube"><h3 class="h">{t(tube['h'])}</h3><p class="lead">{t(tube['lead'])}</p>{duo(job['me'], job['cc'], tube['steps'], cls='duo rooms')}</section>
+<section id="daily"><h3 class="h">{t(daily['h'])}</h3><div class="lanes">{"".join(lane(*x) for x in daily['rows'])}</div></section>'''
 BODY = dict(app="\n".join((hero, s_ai, s_des, s_ops)), life=life)
 
 CSS = (HERE / "style.css").read_text(encoding="utf-8")

@@ -56,6 +56,7 @@ section{margin-top:60px}
 
 /* 나와 Claude가 주고받는 그림 */
 .duo{display:grid;grid-template-columns:minmax(0,1fr) 116px minmax(0,1fr)}
+.duo>.who.cc{grid-column:3}
 .who{text-align:center;line-height:1.5;padding-bottom:12px}
 .who b{display:block;font-size:19px}
 .who>span{font-size:14.5px;color:var(--sub)}
@@ -71,8 +72,9 @@ section{margin-top:60px}
 .bx.sys{background:#fff;border-style:dashed}
 .bx.me p{color:#E6EDFC}
 .bx.me small{color:#fff}
-.bx h4 i{font-style:normal;display:inline-block;min-width:1.35em;font-weight:700;opacity:.62}
+.bx h4 i{font-style:normal;display:inline-block;min-width:1.1em;margin-right:.25em;font-weight:700;opacity:.62}
 .ar{display:block;align-self:center;justify-self:center}
+.ar.flip{transform:scaleX(-1)}
 .ar path,.ar polyline{fill:none;stroke:var(--sub);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* 흐름: 네모와 화살표 */
@@ -111,13 +113,22 @@ section{margin-top:60px}
 .decided .flow li:not(.to){background:#fff;padding:9px 14px;text-align:left;place-items:center start}
 .decided .flow li:first-child{flex-grow:1.12}
 .decided .flow li.me{background:var(--blue)}
-.safe{margin-top:14px;padding:14px 20px 15px;border-radius:10px;background:var(--pale);font-size:14.5px;line-height:1.65}
-.safe b{color:var(--blue)}
-.safe li{position:relative;padding-left:16px;margin-top:4px}
-.safe li::before{content:"";position:absolute;left:2px;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--blue)}
+
+/* 대화방 이름과 시간 */
+.talk{flex:none;width:18px;height:16px;fill:none;stroke:var(--blue);stroke-width:1.8;stroke-linejoin:round}
+.room{display:flex;align-items:center;flex-wrap:wrap;gap:2px 7px;font-size:14px;line-height:1.5;color:var(--blue);margin-bottom:4px}
+.room .when{margin-left:auto;background:#fff}
+.rooms .bx.me{justify-content:center;padding-left:26px}
+.rooms .bx.me small{margin-top:0}
+.lanes{display:grid;gap:14px}
+.lane .to{width:26px}
+.lane li:not(.to){padding:12px 11px;font-size:14px}
+.lane li.room{flex:0 0 138px;margin:0;background:var(--pale);border-color:var(--edge);font-size:12.5px;line-height:1.5;color:var(--blue);font-weight:700}
+.lane li.room b{display:flex;align-items:center;justify-content:center;gap:6px;font-size:16.5px;color:var(--ink)}
+.lane li.me{flex:0 0 138px}
 .head{padding-top:36px}
-.head .lead{margin:14px 0 0}
-.head+.auto{margin-top:40px;gap:44px}
+.head+section{margin-top:38px}
+#job .key{display:block}
 
 @media (max-width:920px){
 .hero{grid-template-columns:1fr;gap:30px}
@@ -147,7 +158,9 @@ section{margin-top:48px}
 .flow li:not(.to){flex:none;padding:8px 12px}
 .flow br{display:none}
 .auto{gap:38px}
-.decided{padding:12px 12px 14px;gap:18px}.decided .cols{display:none}
+.decided{padding:12px 12px 14px;gap:18px}
+.lanes{gap:30px}.lane li.room,.lane li.me{flex:none}.lane .to{width:18px}
+.lane li.room>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 12px}.decided .cols{display:none}
 .head{padding-top:26px}
 nav{gap:2px 20px;font-size:14px;padding-top:11px}
 }
