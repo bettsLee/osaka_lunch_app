@@ -86,6 +86,7 @@ ARROW = dict(
     side=(86, 16, "M2 8H83", "77,2 84,8 77,14"),            # 옆으로
     cross=(116, 40, "M112 4L5 36", "10.500,27.500 4,36.300 14.600,39"),  # 다음 줄 건너편으로
     down=(20, 34, "M10 3V30", "4,24 10,31 16,24"),          # 같은 쪽 아래로
+    short=(44, 16, "M2 8H41", "35,2 42,8 35,14"),           # 옆으로, 짧게
 )
 DOWN = '<svg class="ar n" viewBox="0 0 20 26" aria-hidden="true"><path d="M10 2V23"/><polyline points="4,17 10,24 16,17"/></svg>'
 TO = '<li class="to" aria-hidden="true"></li>'
@@ -97,13 +98,22 @@ def arrow(kind, row, col, flip=False):
             f'<path d="{path}"/><polyline points="{head}"/></svg>')
 
 
+def cell(who, step, no=None, style=""):
+    """칸 하나. 대화방이 있으면 칸 위에 이름과 시간을 적음"""
+    w, room, when, h, p, tools = step
+    head = f'<div class="room">{TALK}<b>{t(room)}</b>{t(when, cls="when")}</div>' if room else f'<em>{t(who[w])}</em>'
+    at = f' style="{style}"' if style else ""
+    num = f"<i>{no}</i>" if no else ""
+    return f'<div class="bx {w}"{at}>{head}<h4>{num}{t(h)}</h4><p>{t(p)}</p>' + (f'<small>{t(tools)}</small>' if tools else "") + "</div>"
+
+
 def duo(me, cc, steps, sys=None, cls="duo"):
-    """steps: (누가, 대화방, 언제, 제목, 설명, 쓰는 것). 대화방이 있으면 칸 위에 이름과 시간을 적음"""
+    """steps: (누가, 대화방, 언제, 제목, 설명, 쓰는 것)"""
     who = dict(me=me[0], cc=cc[0], sys=sys)
     out = f'<p class="who me"><b>{t(me[0])}</b>{t(me[1])}</p><p class="who cc"><b>{t(cc[0])}</b>{t(cc[1])}</p>'
     row, last, full = 1, None, True
-    for i, (w, room, when, h, p, tools) in enumerate(steps, 1):
-        col = 1 if w == "me" else 3
+    for i, step in enumerate(steps, 1):
+        col = 1 if step[0] == "me" else 3
         wide = i == len(steps) and full  # 마지막 칸이 줄에 혼자 남으면 끝까지 넓게
         if full or col == last:  # 새 줄
             if last:
@@ -112,11 +122,27 @@ def duo(me, cc, steps, sys=None, cls="duo"):
         else:
             out += DOWN + arrow("side", row, 2, flip=col == 1)
             full = True
-        head = f'<div class="room">{TALK}<b>{t(room)}</b>{t(when, cls="when")}</div>' if room else f'<em>{t(who[w])}</em>'
-        out += (f'<div class="bx {w}" style="grid-area:{row}/{f'1/{row + 1}/4' if wide else col}">{head}<h4><i>{i}</i>{t(h)}</h4><p>{t(p)}</p>'
-                + (f'<small>{t(tools)}</small>' if tools else "") + "</div>")
+        out += cell(who, step, i, f"grid-area:{row}/" + (f"1/{row + 1}/4" if wide else str(col)))
         last = col
     return f'<div class="{cls}">{out}</div>'
+
+
+# ---- 여러 곳의 정보가 한 방으로 모이는 그림
+ICON = dict(
+    mail='<path d="M2 4.500h16v11.500H2z"/><path d="M2.500 5l7.500 6 7.500-6"/>',
+    cal='<path d="M2.500 4h15v13h-15z"/><path d="M2.500 8.300h15M6.500 2v3.700M13.500 2v3.700"/>',
+    table='<path d="M2.500 3.500h15v13h-15z"/><path d="M2.500 7.800h15M2.500 12.200h15M7.500 3.500v13"/>',
+    note='<path d="M4 2.500h12v15H4z"/><path d="M7 6.800h6M7 10h6M7 13.200h3.500"/>',
+)
+JOIN = ('<div class="join" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 11.200H42V88.800H0M0 37.100H42M0 62.900H42M42 50H100"/></svg>'
+        '<svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div>')
+
+
+def hub(me, cc, x):
+    who = dict(me=me[0], cc=cc[0])
+    inputs = "".join(f'<li><svg class="ic" viewBox="0 0 20 20" aria-hidden="true">{ICON[k]}</svg><div><b>{t(a)}</b>{t(b)}</div></li>' for k, a, b in x["inputs"])
+    return (f'<h4 class="part">{t(x["h"])}</h4><p class="lead">{t(x["p"])}</p><div class="hub rooms"><ul>{inputs}</ul>{JOIN}{DOWN}{cell(who, x["cc"])}'
+            f'{arrow("short", 1, 4)}{DOWN}{cell(who, x["me"])}</div>')
 
 
 s = AI_SEC
@@ -170,7 +196,8 @@ def lane(name, when, todo, me):
 
 
 life = f'''<header class="head"><h2 class="t1">{t(LIFE['h'])}</h2><p class="t2">{t(LIFE['sub'])}</p></header>
-<section id="job"><h3 class="h">{t(job['h'])}</h3><p class="lead">{t(job['lead'])} <span class="key">{t(KEY)}</span></p>{duo(job['me'], job['cc'], job['steps'], cls='duo rooms')}</section>
+<section id="job"><h3 class="h">{t(job['h'])}</h3><p class="lead">{t(job['lead'])} <span class="key">{t(KEY)}</span></p><h4 class="part">{t(job['part'])}</h4>{duo(job['me'], job['cc'], job['steps'], cls='duo rooms')}
+{hub(job['me'], job['cc'], job['hub'])}</section>
 <section id="youtube"><h3 class="h">{t(tube['h'])}</h3><p class="lead">{t(tube['lead'])}</p>{duo(job['me'], job['cc'], tube['steps'], cls='duo rooms')}</section>
 <section id="daily"><h3 class="h">{t(daily['h'])}</h3><div class="lanes">{"".join(lane(*x) for x in daily['rows'])}</div></section>'''
 BODY = dict(app="\n".join((hero, s_ai, s_des, s_ops)), life=life)
