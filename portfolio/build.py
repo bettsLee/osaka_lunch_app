@@ -104,15 +104,16 @@ def duo(me, cc, steps, sys=None, cls="duo"):
     row, last, full = 1, None, True
     for i, (w, room, when, h, p, tools) in enumerate(steps, 1):
         col = 1 if w == "me" else 3
+        wide = i == len(steps) and full  # 마지막 칸이 줄에 혼자 남으면 끝까지 넓게
         if full or col == last:  # 새 줄
             if last:
-                out += DOWN + (arrow("down", row + 1, col) if col == last else arrow("cross", row + 1, 2, flip=col == 3))
+                out += DOWN + (arrow("down", row + 1, last) if col == last or wide else arrow("cross", row + 1, 2, flip=col == 3))
             row, full = row + (2 if last else 1), False
         else:
             out += DOWN + arrow("side", row, 2, flip=col == 1)
             full = True
         head = f'<div class="room">{TALK}<b>{t(room)}</b>{t(when, cls="when")}</div>' if room else f'<em>{t(who[w])}</em>'
-        out += (f'<div class="bx {w}" style="grid-area:{row}/{col}">{head}<h4><i>{i}</i>{t(h)}</h4><p>{t(p)}</p>'
+        out += (f'<div class="bx {w}" style="grid-area:{row}/{f'1/{row + 1}/4' if wide else col}">{head}<h4><i>{i}</i>{t(h)}</h4><p>{t(p)}</p>'
                 + (f'<small>{t(tools)}</small>' if tools else "") + "</div>")
         last = col
     return f'<div class="{cls}">{out}</div>'
@@ -120,7 +121,7 @@ def duo(me, cc, steps, sys=None, cls="duo"):
 
 s = AI_SEC
 s_ai = f'''<section id="ai"><h3 class="h">{t(s['h'])}</h3><p class="lead">{t(s['lead'])} <span class="key">{t(KEY)}</span></p>
-{duo(s['me'], s['cc'], [(w, None, None, h, p, (x, x)) for w, h, p, x in s['steps']], s['sys'])}</section>'''
+{duo(s['me'], s['cc'], [(w, None, None, h, p, (x, x) if isinstance(x, str) else x) for w, h, p, x in s['steps']], s['sys'])}</section>'''
 
 d = DESIGN
 
