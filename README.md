@@ -315,7 +315,7 @@ python3 -m unittest discover -s batch -p 'test_*.py'
 - 모든 의사결정을 '선택한 것, 버린 것, 이유, 근거 데이터'로 기록합니다. (현재 130건 이상)
 - 바꿀지 말지 애매한 것은 기준을 먼저 정하고 작은 실험으로 확인합니다.
 - 기능마다 브랜치 → PR → CI → 배포 순서로 진행하고, 배포 후에는 프론트엔드와 백엔드가 새 버전으로 떴는지 자동으로 확인합니다.
-- 무엇을 만들지, 합격 기준, 설계는 직접 정하고, 조사 · 안 비교 · 구현은 AI 도구(Claude Code)와 함께 합니다. 나온 결과는 직접 확인한 뒤 반영합니다. ([실제로 주고받은 예](https://osaka-lunch-app.vercel.app/portfolio?lang=ko#ai))
+- 무엇을 만들지, 합격 기준, 설계는 직접 정하고, 조사 · 안 비교 · 구현은 AI 도구(Claude Code)와 함께 합니다. 나온 결과는 직접 확인한 뒤 반영합니다. ([주고받는 순서 그림](https://osaka-lunch-app.vercel.app/portfolio?lang=ko#ai))
 
 ## 진행 상황
 
