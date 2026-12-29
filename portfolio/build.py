@@ -195,10 +195,25 @@ def body_text(page_html):
     return re.sub(r"\s+", "", H.unescape(re.sub(r"<[^>]+>", "", body)))
 
 
-def fonts(page_html):
-    """BIZ UDPGothic(SIL OFL)에서 이 페이지에 쓴 글자만 남김: 한 벌 4.6MB → 약 75KB. 한글은 휴대폰 글꼴을 씀"""
+def used_chars(page_html):
+    """글꼴에 필요한 글자 (한글은 휴대폰 글꼴을 써서 뺌)"""
     shown = re.sub(r"<(style|script).*?</\1>", "", page_html, flags=re.S)
-    chars = "".join(c for c in sorted(set(shown)) if not "\uac00" <= c <= "\ud7a3")
+    return "".join(c for c in sorted(set(shown)) if not "\uac00" <= c <= "\ud7a3")
+
+
+def missing_chars(page_html):
+    """새로 쓴 글자가 글꼴에 없으면 그 글자만 다른 글꼴로 보임"""
+    try:
+        from fontTools.ttLib import TTFont
+    except ImportError:
+        return ""
+    have = TTFont(OUT / "bizud-regular.woff2").getBestCmap()
+    return "".join(c for c in used_chars(page_html) if ord(c) > 32 and ord(c) not in have)
+
+
+def fonts(page_html):
+    """BIZ UDPGothic(SIL OFL)에서 이 페이지에 쓴 글자만 남김: 한 벌 4.6MB → 약 75KB"""
+    chars = used_chars(page_html)
     for weight in ("Regular", "Bold"):
         with tempfile.TemporaryDirectory() as tmp:
             ttf = Path(tmp) / "font.ttf"
@@ -213,3 +228,5 @@ result = page(minutes)
 print(f"일본어 {len(body_text(result))}자, 약 {minutes}분, {len(result.encode()) // 1024}KB")
 if "--fonts" in sys.argv:
     fonts(result)
+if missing_chars(result):
+    print("글꼴에 없는 글자:", missing_chars(result), "→ --fonts를 붙여서 다시")
