@@ -150,9 +150,10 @@ var k=document.querySelector(".back");if(window.IntersectionObserver)new Interse
 
 def page(minutes):
     return f'''<!doctype html>
-<html lang="ja" data-lang="ja">
+<html lang="ja" data-lang="ja" translate="no">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{META['title'][0]}</title>
 <meta name="description" content="{META['desc']}">
