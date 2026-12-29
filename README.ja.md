@@ -6,7 +6,7 @@
 
 **大阪で今ランチ営業中の990円以下のお店を、近くから選んでくれるWebアプリ**
 
-[アプリを開く](https://osaka-lunch-app.vercel.app) · [한국어](README.md)
+[アプリを開く](https://osaka-lunch-app.vercel.app) · [作り方（ポートフォリオ）](https://osaka-lunch-app.vercel.app/portfolio) · [한국어](README.md)
 
 [![Frontend CI](https://github.com/bettsLee/osaka_lunch_app/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/bettsLee/osaka_lunch_app/actions/workflows/frontend-ci.yml)
 [![Backend CI](https://github.com/bettsLee/osaka_lunch_app/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/bettsLee/osaka_lunch_app/actions/workflows/backend-ci.yml)
@@ -62,6 +62,7 @@ flowchart LR
   CRON[DBの定期実行 pg_cron] -->|ランチ後の通知・ランチ時間のサーバー起こし| API
   API -->|Webプッシュ| WEB
   WEB --> AMP[Amplitude 指標]
+  API -->|想定外のエラー| ISSUE[GitHubイシュー] --> FIX[Claude Codeが調査・修正PR]
 ```
 
 | 領域 | 技術 | 役割 |
@@ -71,7 +72,7 @@ flowchart LR
 | DB | Supabase PostgreSQL | 店舗・訪問・通知購読の保存、RLS、匿名ログイン、pg_cronの定期実行 |
 | 収集・AI | Python・Gemini（GitHub Actions） | 大阪市内12エリアの約4,300店を1日2回取得し、内容が変わったお店だけを週1回AIで整理 |
 | 上限・通知キュー | Redis（Upstash）・AWS SQS・Lambda・CloudWatch・SNS | 1日の呼び出し上限の計数、通知の非同期送信・再試行・失敗の警告。AWSの構成はCloudFormationのファイルで管理 |
-| 運用 | GitHub Actions・Amplitude | CI、デプロイ後の新バージョン確認、ファネル・再訪問・流入元の指標 |
+| 運用 | GitHub Actions・Amplitude・Claude Code | CI、デプロイ後の新バージョン確認、ファネル・再訪問・流入元の指標、エラーの調査と修正PR |
 
 ### 読み取りと書き込みを分けた理由
 
@@ -211,6 +212,17 @@ Googleマップのグラウンディングの応答は中央値で約5.5秒、�
 - **確認**：本番で読み取れないメッセージをわざと入れ、3回失敗 → DLQ → 警告メールまで約20分でつながることを確認しました（12/22）。
 - 今の規模に必ず必要な構成ではありません。失敗を処理する仕組みを自分で作り、検証することが目的でした。
 
+### 11. サーバーエラーの自動対応：イシューから修正PRまで
+
+[`error/ErrorReporter.java`](backend/src/main/java/com/osakalunch/backend/error/ErrorReporter.java) · [`error-fix.yml`](.github/workflows/error-fix.yml) · [`verify-fix.sh`](.github/scripts/verify-fix.sh)
+
+- **問題**：サーバーのエラーは、ログを開いて見るまで気づけませんでした。
+- **解決**：想定外のエラーが起きると、サーバーがGitHubにイシューを作ります。イシューが開くと、ワークフローがClaude Codeで原因を調べ、再現テスト・修正・報告書をまとめたPRを出します。自分はメールで知り、PRを読んでからマージするかどうかを決めます。
+- **AIの報告をそのまま信じない**：新しいテストが直す前のコードで失敗し、直した後に全部通ることを、AIではなくスクリプトで確認します。満たさなければPRにせず、調査の報告だけをイシューに残します。
+- **権限と上限**：調査するジョブにはリポジトリへの書き込み権限がなく、PRはAIを使わない別のジョブが作ります。同じエラーは1日1回、新しいイシューは1日3件までです。公開リポジトリなので、エラーメッセージと入力値はイシューに書きません。
+- **確認**：残っていた本物のバグを本番で起こし、エラーからPRとメールまで3分27秒でつながることを確認しました（12/29、[イシュー #181](https://github.com/bettsLee/osaka_lunch_app/issues/181) → [PR #182](https://github.com/bettsLee/osaka_lunch_app/pull/182)）。
+- **学んだこと**：最初のテストでは、イシューができませんでした。件数を数えるRedisにつながらなかったためです。ログを見ると、サーバー起動後の最初の接続が7日間で5回中4回失敗しており、そのとき代表メニューを開いた人にはメニューが出ていませんでした。CPUを0.1個に絞って同じ失敗を再現すると、最初の暗号化接続が2秒の制限を超えていました。起動時に裏で先に接続する形に直し、エラー報告はRedisやDBに頼らず、GitHubにある今日のイシューで数えるように変えました（[PR #183](https://github.com/bettsLee/osaka_lunch_app/pull/183)）。見張る仕組みが、見張る相手に頼ってはいけません。
+
 ## リリース後の数字と学んだこと
 
 2026年11月29日にリリースし、大阪在住者のコミュニティで紹介しました。以下は3週間（11/29〜12/19）の数字です。匿名ログインまで済んだ利用者だけを数え、開発者の端末は除いています。
@@ -248,7 +260,7 @@ Googleマップのグラウンディングの応答は中央値で約5.5秒、�
 
 | 領域 | ツール | 数 | 内容 |
 | --- | --- | --- | --- |
-| サーバー | JUnit・MockMvc | 81件 | CIでは本物のPostgreSQL 16コンテナで実行。Gemini・Places APIの応答は偽物に差し替えて、再試行・上限・タイムアウトを確認 |
+| サーバー | JUnit・MockMvc | 103件 | CIでは本物のPostgreSQL 16・Redis 7コンテナで実行。Gemini・Places API・GitHubの応答は偽物に差し替えて、再試行・上限・タイムアウトを確認 |
 | 画面 | node:test | 71件 | 価格の判定、到着の判定（GPSの誤差が100mを超えたら判定しない）、サーバー応答の検証、送信待ち箱、大阪の外の座標を除く処理、近くのお店の種類、選んだ距離 |
 | 通知ワーカー | Vitest | 8件 | 成功・再試行・スキップの判断、複数件のうち失敗したメッセージだけを返す処理 |
 | バッチ | unittest | 33件 | ランチ時間のルール、失敗したお店の扱い（大半が失敗したら止める）、24時間を過ぎた店名の削除 |
@@ -260,13 +272,14 @@ Googleマップのグラウンディングの応答は中央値で約5.5秒、�
 
 ```
 frontend/   Next.jsの画面（components/ 画面、lib/ 画面以外のロジックとテスト）
-backend/    Spring Boot API（visit・push・menu・i18n・share・opinion）
+backend/    Spring Boot API（visit・push・menu・i18n・share・opinion・error）
 batch/      ホットペッパーの収集・AIでの整理・正解データの採点・実験スクリプト（Python）
 worker/     通知ワーカー（AWS Lambda・TypeScript）
 infra/      通知キューのAWS構成（CloudFormation）
 loadtest/   k6の負荷テストのシナリオと結果
 supabase/   DBマイグレーション（001〜018）・確認用クエリ
-.github/    CI・収集・通知・デプロイ確認のワークフロー
+portfolio/  作り方ページの文章と生成スクリプト（結果は frontend/public/portfolio）
+.github/    CI・収集・通知・デプロイ確認・エラー修正のワークフロー
 ```
 
 ## ローカルで動かす
@@ -302,7 +315,7 @@ python3 -m unittest discover -s batch -p 'test_*.py'
 - すべての判断を「選んだもの・やめたもの・理由・根拠データ」で記録しています（130件以上）
 - 変えるかどうか迷うものは、先に基準を決めて小さな実験で確かめます
 - 機能ごとにブランチ → PR → CI → デプロイ。デプロイ後は、画面とサーバーが新しいバージョンで動いているかを自動で確認します
-- AIツール（Claude Code）と一緒に設計・実装・レビューを行い、何を作るかは自分で決めています
+- 何を作るか・合格の基準・設計は自分で決め、調査・案の比較・実装はAIツール（Claude Code）と進めています。できたものは自分で確認してから反映します（[やり取りの流れ図](https://osaka-lunch-app.vercel.app/portfolio#ai)）
 
 ## 進捗
 
@@ -312,6 +325,7 @@ python3 -m unittest discover -s batch -p 'test_*.py'
 - [x] 知人6人とのベータテスト（2026.11.20〜26、11.24にアンケート）→ アンケートを反映してリリース（2026.11.29）
 - [x] リリース後の数字を見て、代表メニューの空欄・サーバーを起こす時間を改善（2026.12）
 - [x] Spring Boot 4.2、負荷テスト、Redisの上限カウンター、通知キュー・DLQ（2026.12）
+- [x] サーバーエラーの自動対応、作り方のページ（2026.12.29）
 
 ## データ出典
 

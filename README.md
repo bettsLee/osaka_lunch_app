@@ -6,7 +6,7 @@
 
 **오사카에서 지금 점심 영업 중인 990엔 이하 가게를 근처에서 골라 주는 웹 앱**
 
-[앱 열어 보기](https://osaka-lunch-app.vercel.app) · [日本語](README.ja.md)
+[앱 열어 보기](https://osaka-lunch-app.vercel.app) · [만든 과정](https://osaka-lunch-app.vercel.app/portfolio?lang=ko) · [日本語](README.ja.md)
 
 [![Frontend CI](https://github.com/bettsLee/osaka_lunch_app/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/bettsLee/osaka_lunch_app/actions/workflows/frontend-ci.yml)
 [![Backend CI](https://github.com/bettsLee/osaka_lunch_app/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/bettsLee/osaka_lunch_app/actions/workflows/backend-ci.yml)
@@ -62,6 +62,7 @@ flowchart LR
   CRON[DB 예약 실행 pg_cron] -->|점심 뒤 알림 · 점심 시간 서버 깨우기| API
   API -->|웹 푸시| WEB
   WEB --> AMP[Amplitude 지표]
+  API -->|처리 못 한 에러| ISSUE[GitHub 이슈] --> FIX[Claude Code가 조사 · 고침 PR]
 ```
 
 | 영역 | 기술 | 역할 |
@@ -71,7 +72,7 @@ flowchart LR
 | DB | Supabase PostgreSQL | 가게·방문·알림 구독 데이터, RLS, 익명 로그인, pg_cron 예약 |
 | 수집·AI | Python, Gemini (GitHub Actions) | 오사카 시내 12개 지역 가게 약 4,300곳을 하루 2번 수집하고, 소개 글이 바뀐 가게만 주 1번 AI로 정리 |
 | 한도 · 알림 큐 | Redis (Upstash), AWS SQS · Lambda · CloudWatch · SNS | 하루 호출 한도 세기, 알림 비동기 발송 · 재시도 · 실패 경보. AWS 구성은 CloudFormation 파일로 관리 |
-| 운영 | GitHub Actions, Amplitude | CI, 배포 후 버전 확인, 퍼널·재방문·유입 경로 지표 |
+| 운영 | GitHub Actions, Amplitude, Claude Code | CI, 배포 후 버전 확인, 퍼널·재방문·유입 경로 지표, 에러 조사와 고침 PR |
 
 ### 읽기와 쓰기를 나눈 이유
 
@@ -211,6 +212,17 @@ flowchart LR
 - **확인**: 운영에서 읽을 수 없는 메시지를 일부러 넣어, 3번 실패 → DLQ → 경보 메일까지 약 20분 만에 이어지는 것을 확인했습니다(12/22).
 - 지금 규모에 꼭 필요한 구조는 아닙니다. 실패 처리 구조를 직접 만들고 검증해 보는 것이 목적이었습니다.
 
+### 11. 서버 에러 자동 대응: 이슈부터 고침 PR까지
+
+[`error/ErrorReporter.java`](backend/src/main/java/com/osakalunch/backend/error/ErrorReporter.java) · [`error-fix.yml`](.github/workflows/error-fix.yml) · [`verify-fix.sh`](.github/scripts/verify-fix.sh)
+
+- **문제**: 서버에서 난 에러는 로그를 열어 보기 전에는 알 수 없었습니다.
+- **해결**: 처리하지 못한 에러가 나면 서버가 GitHub 이슈를 만듭니다. 이슈가 열리면 워크플로가 Claude Code로 원인을 조사하고, 재현 테스트와 고침, 보고서를 담은 PR을 올립니다. 저는 메일을 받고 PR을 읽은 뒤 merge할지 정합니다.
+- **AI의 보고를 그대로 믿지 않기**: 새 테스트가 고치기 전 코드에서 실패하고 고친 뒤에 전부 통과하는지를 AI가 아니라 스크립트가 확인합니다. 만족하지 못하면 PR 대신 조사 보고만 이슈에 남깁니다.
+- **권한과 한도**: 조사하는 작업에는 저장소 쓰기 권한이 없고, PR은 AI를 쓰지 않는 다른 작업이 만듭니다. 같은 에러는 하루 한 번, 새 이슈는 하루 3건까지입니다. 공개 저장소라서 에러 메시지와 입력값은 이슈에 쓰지 않습니다.
+- **확인**: 남아 있던 진짜 버그를 운영에서 일으켜, 에러에서 PR과 메일까지 3분 27초에 이어지는 것을 확인했습니다(12/29, [이슈 #181](https://github.com/bettsLee/osaka_lunch_app/issues/181) → [PR #182](https://github.com/bettsLee/osaka_lunch_app/pull/182)).
+- **배운 것**: 첫 시험에서는 이슈가 올라오지 않았습니다. 건수를 세는 Redis에 연결되지 않아서였습니다. 로그를 보니 서버가 켜진 뒤 첫 연결이 7일 동안 5번 중 4번 실패했고, 그때 대표 메뉴를 연 사람은 메뉴를 못 봤습니다. CPU를 0.1개로 줄여 같은 실패를 재현해 보니, 첫 암호화 연결이 제한 시간 2초를 넘겼습니다. 서버가 켜질 때 뒤에서 미리 연결하게 고쳤고, 에러 신고는 Redis와 DB에 기대지 않고 GitHub에 있는 오늘 이슈로 세게 바꿨습니다([PR #183](https://github.com/bettsLee/osaka_lunch_app/pull/183)). 지켜보는 장치가 지켜보는 대상에 기대면 안 됩니다.
+
 ## 출시 후 숫자와 배운 것
 
 2026년 11월 29일에 출시해 오사카 거주자 커뮤니티에 소개했습니다. 아래는 3주간(11/29~12/19)의 숫자입니다. 익명 로그인까지 된 사용자만 세고, 개발자 기기는 뺐습니다.
@@ -248,7 +260,7 @@ flowchart LR
 
 | 영역 | 도구 | 수 | 내용 |
 | --- | --- | --- | --- |
-| 백엔드 | JUnit, MockMvc | 81개 | CI에서 실제 PostgreSQL 16 컨테이너로 실행. Gemini · 장소 API 응답은 가짜로 바꿔 재시도 · 한도 · 시간 초과를 시험 |
+| 백엔드 | JUnit, MockMvc | 103개 | CI에서 실제 PostgreSQL 16 · Redis 7 컨테이너로 실행. Gemini · 장소 API · GitHub 응답은 가짜로 바꿔 재시도 · 한도 · 시간 초과를 시험 |
 | 프론트엔드 | node:test | 71개 | 가격 판정, 도착 판정(GPS 오차 100m 넘으면 판단 안 함), 서버 응답 검증, 방문 보관함, 오사카 밖 좌표 거르기, 근처 가게 종류, 고른 거리 |
 | 알림 작업자 | Vitest | 8개 | 성공 · 재시도 · 건너뛰기 판단, 여러 개 중 실패한 메시지만 돌려주기 |
 | 배치 | unittest | 33개 | 점심 시간 규칙, 실패한 가게 처리(대부분 실패하면 멈춤), 24시간 지난 가게 이름 비우기 |
@@ -260,13 +272,14 @@ flowchart LR
 
 ```
 frontend/   Next.js 프론트엔드 (components/ 화면, lib/ 화면 밖 로직과 테스트)
-backend/    Spring Boot API (visit · push · menu · i18n · share · opinion)
+backend/    Spring Boot API (visit · push · menu · i18n · share · opinion · error)
 batch/      핫페퍼 수집, AI 정리, 정답지 채점, 실험 스크립트 (Python)
 worker/     알림 작업자 (AWS Lambda, TypeScript)
 infra/      알림 큐 AWS 구성 (CloudFormation)
 loadtest/   k6 부하 테스트 시나리오와 결과
 supabase/   DB 마이그레이션(001~018), 점검 쿼리
-.github/    CI, 수집, 알림, 배포 확인 워크플로
+portfolio/  만든 과정 페이지의 글과 만드는 스크립트 (결과는 frontend/public/portfolio)
+.github/    CI, 수집, 알림, 배포 확인, 에러 고침 워크플로
 ```
 
 ## 로컬 실행
@@ -302,7 +315,7 @@ python3 -m unittest discover -s batch -p 'test_*.py'
 - 모든 의사결정을 '선택한 것, 버린 것, 이유, 근거 데이터'로 기록합니다. (현재 130건 이상)
 - 바꿀지 말지 애매한 것은 기준을 먼저 정하고 작은 실험으로 확인합니다.
 - 기능마다 브랜치 → PR → CI → 배포 순서로 진행하고, 배포 후에는 프론트엔드와 백엔드가 새 버전으로 떴는지 자동으로 확인합니다.
-- 설계, 구현, 리뷰는 AI 도구(Claude Code)와 함께 하고, 무엇을 만들지는 직접 결정합니다.
+- 무엇을 만들지, 합격 기준, 설계는 직접 정하고, 조사 · 안 비교 · 구현은 AI 도구(Claude Code)와 함께 합니다. 나온 결과는 직접 확인한 뒤 반영합니다. ([주고받는 순서 그림](https://osaka-lunch-app.vercel.app/portfolio?lang=ko#ai))
 
 ## 진행 상황
 
@@ -312,6 +325,7 @@ python3 -m unittest discover -s batch -p 'test_*.py'
 - [x] 지인 베타 6명 (2026.11.20~26, 11.24 설문) → 설문 반영 뒤 출시 (2026.11.29)
 - [x] 출시 뒤 숫자를 보고 대표 메뉴 빈칸 · 서버 깨우는 시간 개선 (2026.12)
 - [x] Spring Boot 4.2, 부하 테스트, Redis 하루 한도, 알림 큐 · DLQ (2026.12)
+- [x] 서버 에러 자동 대응, 만든 과정 페이지 (2026.12.29)
 
 ## 데이터 출처
 
