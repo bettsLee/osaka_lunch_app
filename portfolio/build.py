@@ -116,11 +116,11 @@ s_des = f'''<section id="design"><h3 class="h">{t(d['h'])}</h3><div class="arch"
 
 
 def flow(x):
-    widest = max(x["flow"], key=lambda c: max(map(len, c[0].split("<br>"))))
-    chips = TO.join(f"<li{' class=wide' if c is widest and len(x['flow']) > 3 else ''}>{t(c, 'div')}</li>" for c in x["flow"])
     out = f'<div><h4>{t(x["h"])}{t(x["when"], cls="when") if "when" in x else ""}</h4>'
     if "p" in x:
         out += f'<p class="desc">{t(x["p"])}</p>'
+    widest = max(x["flow"], key=lambda c: max(map(len, c[0].split("<br>"))))
+    chips = TO.join(f"<li{' class=wide' if c is widest and len(x['flow']) > 3 else ''}>{t(c, 'div')}</li>" for c in x["flow"])
     out += f'<ol class="flow">{chips}{TO}<li class="me">{t(x["me"], "div")}</li></ol>'
     if "note" in x:
         links = "".join(f' <a href="{GH}/{u}">{n}</a>' for u, n in x.get("links", []))
@@ -137,9 +137,33 @@ def flow(x):
 auto = lambda items: f'<div class="auto">{"".join(flow(x) for x in items)}</div>'
 s_ops = f'<section id="ops"><h3 class="h">{t(OPS["h"])}</h3>{auto(OPS["items"])}</section>'
 
-# ---- 실생활 자동화
-life = f'''<header class="head"><h2 class="t1">{t(LIFE['h'])}</h2><p class="t2">{t(LIFE['sub'])}</p><p class="lead">{t(LIFE['lead'])} <span class="key">{t(KEY)}</span></p></header>
-{auto(LIFE['items'])}'''
+# ---- 실생활 자동화: 대화방이 이어지는 그림
+TALK = '<svg class="talk" viewBox="0 0 20 18" aria-hidden="true"><path d="M3 1.500h14a1.500 1.500 0 0 1 1.500 1.500v8.500a1.500 1.500 0 0 1-1.500 1.500H9l-4.500 3.700V13H3a1.500 1.500 0 0 1-1.500-1.500V3A1.500 1.500 0 0 1 3 1.500z"/></svg>'
+TO2 = '<i class="to" aria-hidden="true"></i>'
+job, daily = LIFE["job"], LIFE["daily"]
+
+
+def room(n, name, when, todo, cls=""):
+    head = f'<h4>{"" if cls else TALK}{t(name)}{t(when, cls="when") if when else ""}</h4>'
+    return f'<div class="rm r{n}{cls}">{head}<ul>{"".join(f"<li>{t(x)}</li>" for x in todo)}</ul></div>'
+
+
+down = lambda n: f'<i class="dn d{n}" aria-hidden="true"></i>'
+doc = f'<div class="doc"><b>{t(job["doc"][0])}</b>{"".join(f"<span>{t(x)}</span>" for x in job["doc"][1])}</div>'
+loop = f'''<div class="loop">{"".join(room(i, *x) for i, x in enumerate(job["into"], 1))}{"".join(map(down, (1, 2, 3)))}
+{doc}{down(4)}
+{room(4, *job["out"][0])}{TO2}{room(5, *job["out"][1])}{TO2}{room(6, job["me"][0], None, job["me"][1], " me")}
+<p class="back">{t(job["back"])}</p></div>'''
+
+
+def lane(name, when, todo, me):
+    return (f'<ol class="flow lane"><li class="room"><div><b>{TALK}{t(name)}</b>{t(when)}</div></li>{TO}'
+            + TO.join(f"<li>{t(x, 'div')}</li>" for x in todo) + f'{TO}<li class="me">{t(me, "div")}</li></ol>')
+
+
+life = f'''<header class="head"><h2 class="t1">{t(LIFE['h'])}</h2><p class="t2">{t(LIFE['sub'])}</p></header>
+<section id="job"><h3 class="h">{t(job['h'])}</h3><p class="lead"><span class="key">{t(KEY)}</span></p>{loop}</section>
+<section id="daily"><h3 class="h">{t(daily['h'])}</h3><div class="lanes">{"".join(lane(*x) for x in daily['rows'])}</div></section>'''
 BODY = dict(app="\n".join((hero, s_ai, s_des, s_ops)), life=life)
 
 CSS = (HERE / "style.css").read_text(encoding="utf-8")
