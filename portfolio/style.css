@@ -128,6 +128,7 @@ section{margin-top:60px}
 .lane li.me{flex:0 0 138px}
 .head{padding-top:36px}
 .head+section{margin-top:38px}
+#job .key{display:block}
 
 @media (max-width:920px){
 .hero{grid-template-columns:1fr;gap:30px}
