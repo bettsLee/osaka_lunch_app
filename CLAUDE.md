@@ -1,24 +1,43 @@
 # CLAUDE.md
 
 ## Project Overview
-오사카 여행 중 방문한 점심 식당을 저장하고,
-메뉴·가격·평점을 기록해 다음 방문을 계획하는 앱.
+오사카에서 지금 점심 영업 중인 990엔 이하 가게를 근처에서 골라 주는 웹 앱 (2026-11-29 공개, 운영 중).
+자세한 구조와 결정 이유는 README.md.
 
 ## Tech Stack
-- Frontend: Next.js 15 (TypeScript) + Tailwind CSS
-- Backend: Spring Boot 3.5 (Java 17) + Gradle
-- Database: PostgreSQL
-- Auth: Supabase Auth
-- Hosting: Vercel (frontend) + Render (backend)
+- Frontend: Next.js 15 (TypeScript) + Tailwind CSS → Vercel
+- Backend: Spring Boot 4.2 (Java 17, Jackson 3) + Gradle → Render (무료 서버라 쉬면 잠듦)
+- Database: Supabase PostgreSQL (RLS, 익명 로그인, pg_cron). 하루 한도 카운터는 Redis
+- Batch: Python + Gemini (GitHub Actions)
+- Push queue: AWS SQS + Lambda (TypeScript)
 
 ## Folder Structure
-- frontend/ → Next.js project
+- frontend/ → Next.js project (components/ 화면, lib/ 화면 밖 로직과 테스트)
 - backend/ → Spring Boot project
+- batch/ → 가게 수집, AI 정리, 정답지 채점 (Python)
+- worker/, infra/ → 알림 큐 작업자와 AWS 구성
+- supabase/ → DB migrations (서버는 스키마를 만들거나 바꾸지 않음)
+
+## Tests
+- backend: `./backend/gradlew -p backend test` (PostgreSQL · Redis 필요. 환경 변수는 .github/workflows/backend-ci.yml과 같게)
+- frontend: `cd frontend && npm test && npm run lint`
+- worker: `cd worker && npm test`
+- batch: `python3 -m unittest discover -s batch -p 'test_*.py'`
+- 테스트 이름은 한국어로, 무엇이 되어야 하는지 그대로 씀. 외부 서비스(Gemini, 구글, 푸시, GitHub)만 가짜로 바꾸고 DB는 실제로
+
+## Error Handling (backend)
+- 사용자가 잘못 보낸 값은 Bean Validation 또는 ResponseStatusException으로 400, 없는 것(남의 것 포함)은 404, 겹치면 409, 한도를 넘으면 429
+- 처리하지 못한 에러(500)는 ErrorReporter가 GitHub 이슈로 올리고, error-fix.yml이 Claude Code로 조사해서 고침 PR을 만듦. merge는 사람이 함
+
+## Public Repository
+- 로그 · 이슈 · PR · 테스트에 사용자 정보, 위치, 실제 가게 이름과 메뉴 글, 키를 쓰지 않음 (기록에는 숫자만)
+- 구글 지도 · Gemini 그라운딩 답은 저장하지 않음 (약관). 핫페퍼 데이터는 24시간 안에 갱신
 
 ## Branch Strategy
 - main: production (no direct commits)
 - develop: integration branch
 - feature/OL-{issue}-{name}: feature branches
+- fix/error-{issue}: 에러 이슈에서 자동으로 만든 고침 브랜치
 
 ## Code Rules
 - Commit message: [OL-number] description
