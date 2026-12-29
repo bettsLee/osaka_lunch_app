@@ -5,6 +5,7 @@ on:
     branches: [main, develop]
     paths:
       - 'backend/**'
+  workflow_dispatch:   # 에러 고침 PR(봇이 만든 PR)은 CI가 저절로 돌지 않아서 error-fix.yml이 부름 (12/29, OL-109)
 
 jobs:
   ci:
