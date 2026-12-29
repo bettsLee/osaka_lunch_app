@@ -2,6 +2,7 @@ package com.osakalunch.backend.share;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
@@ -40,7 +41,7 @@ public class ShareLinkController {
         this.links = links;
     }
 
-    public record CreateRequest(@NotEmpty @Size(max = MAX_SHOPS) List<@Pattern(regexp = "[A-Za-z0-9_-]{1,40}") String> shopIds) {
+    public record CreateRequest(@NotEmpty @Size(max = MAX_SHOPS) List<@NotNull @Pattern(regexp = "[A-Za-z0-9_-]{1,40}") String> shopIds) {
     }
 
     public record CodeResponse(String code) {
