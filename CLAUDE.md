@@ -17,6 +17,7 @@
 - batch/ → 가게 수집, AI 정리, 정답지 채점 (Python)
 - worker/, infra/ → 알림 큐 작업자와 AWS 구성
 - supabase/ → DB migrations (서버는 스키마를 만들거나 바꾸지 않음)
+- portfolio/ → 만든 과정 페이지(/portfolio)의 글(content.py) · 모양(style.css). 고친 뒤 `python3 portfolio/build.py`로 frontend/public/portfolio를 다시 만듦
 
 ## Tests
 - backend: `./backend/gradlew -p backend test` (PostgreSQL · Redis 필요. 환경 변수는 .github/workflows/backend-ci.yml과 같게)

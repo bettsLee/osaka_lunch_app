@@ -18,7 +18,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
           cache-dependency-path: frontend/package-lock.json
 
@@ -27,6 +27,10 @@ jobs:
 
       - name: ESLint 검사
         run: npm run lint
+
+      # 12/29 OL-111: 로컬에서만 돌리던 화면 테스트 71개를 CI에서도 (TypeScript를 바로 읽어서 Node 22가 필요)
+      - name: 테스트
+        run: npm test
 
       - name: 빌드
         run: npm run build
