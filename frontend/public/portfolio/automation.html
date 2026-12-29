@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ja" data-lang="ja" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日常の自動化｜イ・サンクォン</title>
+<meta name="description" content="毎日くり返す情報集めと整理を、AIと定期実行に任せる仕組み。">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="日常の自動化｜イ・サンクォン">
+<meta property="og:description" content="毎日くり返す情報集めと整理を、AIと定期実行に任せる仕組み。">
+<meta property="og:url" content="https://osaka-lunch-app.vercel.app/portfolio/automation">
+<meta property="og:image" content="https://osaka-lunch-app.vercel.app/portfolio/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/icon-192.png">
+<style>
+/* 이전 포트폴리오 PDF와 같은 모양: 흰 바탕, 파란 제목 줄, 연한 파란 카드. 파란 칸은 '사람이 정하는 것'에만 씀 */
+@font-face{font-family:Ja;font-weight:400;font-display:swap;src:url(/portfolio/ja-regular.woff2) format("woff2")}
+@font-face{font-family:Ja;font-weight:700;font-display:swap;src:url(/portfolio/ja-bold.woff2) format("woff2")}
+@font-face{font-family:Ko;font-weight:400;font-display:swap;src:url(/portfolio/ko-regular.woff2) format("woff2")}
+@font-face{font-family:Ko;font-weight:700;font-display:swap;src:url(/portfolio/ko-bold.woff2) format("woff2")}
+:root{--blue:#2557C7;--ink:#1D2430;--body:#3D4756;--sub:#55606F;--line:#C5D2EE;--soft:#D5DCE8;--pale:#EEF3FD;--edge:#9DB6E8}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.75 Ja,"BIZ UDPGothic","Hiragino Sans","Noto Sans JP",Meiryo,sans-serif;line-break:strict}
+:root[data-lang=ko] body{font-family:Ko,Ja,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:break-word}
+:root[data-lang=ja] .ko,:root[data-lang=ko] .ja{display:none}
+h1,h2,h3,h4,p,ul,ol,dl,dd,figure{margin:0;padding:0}
+ol,ul{list-style:none}
+h2,h3,h4{text-wrap:balance}
+:root[data-lang=ja] :is(h2,h3,h4,p,.flow li){word-break:auto-phrase}
+.info i{font-style:normal;white-space:nowrap}
+a{color:var(--blue);text-underline-offset:.2em}
+a:focus-visible,button:focus-visible,.arch:focus-visible{outline:3px solid var(--edge);outline-offset:3px}
+.wrap{max-width:976px;margin:0 auto;padding:32px 32px 56px}
+
+.top{display:grid;grid-template-columns:1fr auto;column-gap:16px;border-bottom:3px solid var(--blue);padding-bottom:12px}
+.top h1{font-size:24px;line-height:1.35}
+.name{font-size:14.5px;line-height:1.6;color:var(--sub)}
+.name>span+span::before{content:"/";margin:0 .9em}
+.lang{display:flex;grid-area:1/2/3/3;align-self:end;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:#fff;font:400 13.5px/1 Ja,sans-serif;color:var(--sub);padding:9px 12px;cursor:pointer}
+.lang button[lang=ko]{font-family:Ko,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.lang button[aria-pressed=true]{background:var(--blue);color:#fff;font-weight:700}
+
+nav{display:flex;flex-wrap:wrap;gap:4px 26px;padding-top:14px;font-size:15px;line-height:1.5}
+nav a{color:var(--sub);text-decoration:none;padding:2px 0 3px;border-bottom:2px solid transparent}
+nav a:hover{color:var(--blue)}
+nav a[aria-current]{color:var(--blue);font-weight:700;border-color:var(--blue)}
+
+.tag{display:inline-block;background:var(--blue);color:#fff;font-size:13px;font-weight:700;line-height:1;padding:6px 9px;border-radius:5px}
+.t1{font-size:33px;line-height:1.35;margin-top:12px;font-weight:700}
+.t2{font-size:17.5px;line-height:1.6;color:var(--blue);font-weight:700;margin-top:4px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 492px;gap:44px;padding-top:30px;align-items:center}
+.info{margin-top:18px;display:grid;grid-template-columns:auto 1fr;gap:7px 16px;font-size:15px;line-height:1.65}
+.info div{display:contents}
+.info dt{color:var(--sub);white-space:nowrap}
+.go{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.go a{display:inline-block;padding:11px 18px;border-radius:8px;border:1px solid var(--blue);font-size:15px;line-height:1.3;font-weight:700;text-decoration:none}
+.go a:first-child{background:var(--blue);color:#fff}
+.go a:hover{text-decoration:underline}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.shots img{display:block;width:100%;height:auto;border-radius:13px;border:1px solid var(--soft)}
+.shots .ja,.shots .ko{width:100%}
+figcaption{font-size:13px;line-height:1.5;color:var(--body);text-align:center;margin-top:7px}
+.note{font-size:12.5px;line-height:1.6;color:var(--sub);margin-top:14px;text-align:right}
+
+section{margin-top:60px}
+.h{font-size:21px;line-height:1.4;color:var(--blue);border-left:5px solid var(--blue);padding-left:11px;margin-bottom:12px}
+.lead{margin-bottom:26px}
+.key::before{content:"";display:inline-block;width:.85em;height:.85em;border-radius:3px;background:var(--blue);margin-right:.4em;vertical-align:-.05em}
+
+/* 나와 Claude가 주고받는 그림 */
+.duo{display:grid;grid-template-columns:minmax(0,1fr) 116px minmax(0,1fr)}
+.who{text-align:center;line-height:1.5;padding-bottom:12px}
+.who b{display:block;font-size:19px}
+.who>span{font-size:14.5px;color:var(--sub)}
+.who.me b{color:var(--blue)}
+.bx{border-radius:10px;padding:14px 18px 15px;border:1px solid var(--edge);background:var(--pale);display:flex;flex-direction:column}
+.bx h4{font-size:17.5px;line-height:1.45}
+.bx p{font-size:14.5px;line-height:1.6;color:var(--body);margin:2px 0 9px}
+.bx em{display:none}
+.bx p,figcaption{text-wrap:balance}
+.hi p,.auto p{text-wrap:pretty}
+.bx small{font-size:12.5px;line-height:1.5;color:var(--blue);font-weight:700;margin-top:auto}
+.bx.me{background:var(--blue);border-color:var(--blue);color:#fff}
+.bx.sys{background:#fff;border-style:dashed}
+.bx.me p{color:#E6EDFC}
+.bx.me small{color:#fff}
+.bx h4 i{font-style:normal;display:inline-block;min-width:1.35em;font-weight:700;opacity:.62}
+.ar{display:block;align-self:center;justify-self:center}
+.ar path,.ar polyline{fill:none;stroke:var(--sub);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* 흐름: 네모와 화살표 */
+.to{flex:none;width:30px;align-self:center;height:12px;background:no-repeat center/18px 12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 12'%3E%3Cpath d='M1 6h15M11 1l5 5-5 5' fill='none' stroke='%2355606F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+
+.arch{overflow-x:auto;margin-bottom:22px}
+.arch svg{display:block;width:100%;min-width:720px;height:auto}
+.hi{display:grid;grid-template-columns:1.12fr 1fr;gap:14px}
+.hi article{border:1px solid var(--line);border-radius:10px;padding:16px 20px 18px}
+.hi article:first-child{grid-row:1/3;background:var(--pale);border-color:var(--edge);padding:20px 24px 22px}
+.hi article{display:flex;flex-direction:column;justify-content:center}
+.hi h4{font-size:20px;line-height:1.45;color:var(--blue);display:flex;align-items:center;gap:10px}
+.hi .big{font-size:44px;line-height:1.2;white-space:nowrap}
+.hi p{font-size:15px;line-height:1.7;margin-top:6px}
+.hi .what{margin-top:4px;font-size:18.5px;line-height:1.45;font-weight:700}
+.no{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:14px;line-height:1}
+.bars{margin-top:14px;display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;font-size:14px;line-height:1.5}
+.bars i{height:14px;border-radius:3px;background:linear-gradient(var(--blue),var(--blue)) no-repeat 0/var(--v) 100% #D9E3F7}
+.bars i.g{background-image:linear-gradient(#A9B6CC,#A9B6CC)}
+.bars small{grid-column:1/-1;font-size:12.5px;color:var(--sub)}
+
+.auto{display:grid;gap:30px}
+.auto h4{font-size:18.5px;line-height:1.45;margin-bottom:10px}
+.flow{display:flex;align-items:stretch}
+.flow li:not(.to){flex:1 1 0;min-width:0;border:1px solid var(--line);border-radius:10px;padding:13px 8px;font-size:14.5px;line-height:1.55;text-align:center;display:grid;place-items:center}
+.flow li.me{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.flow li.wide{flex-grow:1.3}
+.auto p{font-size:13.5px;line-height:1.65;color:var(--sub);margin-top:9px}
+.auto p a{margin:0 .4em 0 .2em;font-weight:700;white-space:nowrap}
+
+.auto .desc{font-size:15px;color:var(--ink);margin:-4px 0 12px}
+.when{font-size:12.5px;font-weight:700;color:var(--blue);border:1px solid var(--edge);border-radius:5px;padding:2px 7px;margin-left:10px;vertical-align:.12em;white-space:nowrap}
+.decided{margin-top:14px;padding:14px 18px 18px;border-radius:10px;background:var(--pale);display:grid;gap:8px}
+.decided .cols{display:grid;grid-template-columns:1.12fr 30px 1fr;margin:0;font-size:13px;font-weight:700;color:var(--sub);text-align:center}
+.decided .cols>span:last-child{grid-column:3;color:var(--blue)}
+.decided .flow li:not(.to){background:#fff;padding:9px 14px;text-align:left;place-items:center start}
+.decided .flow li:first-child{flex-grow:1.12}
+.decided .flow li.me{background:var(--blue)}
+.safe{margin-top:14px;padding:14px 20px 15px;border-radius:10px;background:var(--pale);font-size:14.5px;line-height:1.65}
+.safe b{color:var(--blue)}
+.safe li{position:relative;padding-left:16px;margin-top:4px}
+.safe li::before{content:"";position:absolute;left:2px;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--blue)}
+.head{padding-top:36px}
+.head .lead{margin:14px 0 0}
+.head+.auto{margin-top:40px;gap:44px}
+
+@media (max-width:920px){
+.hero{grid-template-columns:1fr;gap:30px}
+.shots{max-width:560px}
+.note{text-align:left}
+}
+@media (max-width:700px){
+.wrap{padding:20px 18px 44px}
+.top h1{font-size:21px}.name{font-size:13px}
+.lang{grid-area:1/2/2/3;align-self:center}.name{grid-area:2/1/3/3;margin-top:4px}.lang button{padding:8px 10px}
+.name>span{display:block}.name>span+span::before{content:none}
+.t1{font-size:27px}.t2{font-size:16px}
+.hero{padding-top:26px}
+.shots{gap:9px}.shots img{border-radius:9px}figcaption{font-size:12px}
+section{margin-top:48px}
+.h{font-size:19.5px}
+.duo{display:flex;flex-direction:column}
+.who{display:none}
+.bx.me{margin-right:36px}.bx.cc{margin-left:36px}
+.bx.sys{margin-left:36px}
+.bx em{display:block;font-style:normal;font-size:12.5px;line-height:1.4;font-weight:700;opacity:.75;margin-bottom:2px}
+.ar.w{display:none}.ar.n{display:block;height:26px;width:20px;margin:3px 0}
+.to{height:18px;margin:1px 0;transform:rotate(90deg);width:18px}
+.hi{grid-template-columns:1fr}.hi article:first-child{grid-row:auto}
+.hi .big{font-size:min(38px,8.8vw)}
+.flow{flex-direction:column}
+.flow li:not(.to){flex:none;padding:8px 12px}
+.flow br{display:none}
+.auto{gap:38px}
+.decided{padding:12px 12px 14px;gap:18px}.decided .cols{display:none}
+.head{padding-top:26px}
+nav{gap:2px 20px;font-size:14px;padding-top:11px}
+}
+@media (min-width:701px){.ar.n{display:none}}
+@media print{.lang,.go{display:none}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><h1><span class="ja">ポートフォリオ</span><span class="ko" lang="ko">포트폴리오</span></h1><p class="name"><span><span class="ja">イ・サンクォン（LEE SANGKWON）</span><span class="ko" lang="ko">이상권 (LEE SANGKWON)</span></span><span><span class="ja">バックエンドエンジニア（実務 約4年）</span><span class="ko" lang="ko">백엔드 엔지니어 (실무 약 4년)</span></span></p>
+<div class="lang"><button type="button" data-set="ja" lang="ja" aria-pressed="true">日本語</button><button type="button" data-set="ko" lang="ko" aria-pressed="false">한국어</button></div></div>
+<nav><a href="/portfolio"><span class="ja">大阪990円ランチ図鑑</span><span class="ko" lang="ko">오사카 990엔 런치 도감</span></a><a href="/portfolio/automation" aria-current=page><span class="ja">日常の自動化</span><span class="ko" lang="ko">실생활 자동화</span></a></nav>
+<main>
+<header class="head"><h2 class="t1"><span class="ja">日常の自動化</span><span class="ko" lang="ko">실생활 자동화</span></h2><p class="t2"><span class="ja">毎日くり返す情報集めと整理を、AIと定期実行に任せています</span><span class="ko" lang="ko">매일 반복하는 정보 모으기와 정리를 AI와 예약 실행에 맡깁니다</span></p><p class="lead"><span class="ja">集めて計算するのはAI、決めるのは自分です。</span><span class="ko" lang="ko">모으고 계산하는 것은 AI, 정하는 것은 저입니다.</span> <span class="key"><span class="ja">青い枠は、自分で決めるところです。</span><span class="ko" lang="ko">파란 칸은 제가 직접 정하는 부분입니다.</span></span></p></header>
+<div class="auto"><div><h4><span class="ja">ETFのデータ分析</span><span class="ko" lang="ko">ETF 데이터 분석</span><span class="ja when">毎朝</span><span class="ko when" lang="ko">매일 아침</span></h4><p class="desc"><span class="ja">過去の大きな下落（2018年、2020年、2022年、2025年）を調べて条件を決め、毎朝の値動きと比べています。</span><span class="ko" lang="ko">과거의 큰 하락(2018년, 2020년, 2022년, 2025년)을 조사해 조건을 정하고, 매일 아침의 움직임과 비교합니다.</span></p><ol class="flow"><li><div class="ja">日ごとの株価と<br>出来高を集める</div><div class="ko" lang="ko">날짜별 주가와 <br>거래량을 모은다</div></li><li class="to" aria-hidden="true"></li><li><div class="ja">Pythonで移動平均や<br>ボリンジャーバンドを計算</div><div class="ko" lang="ko">Python으로 이동평균과 <br>볼린저 밴드를 계산</div></li><li class="to" aria-hidden="true"></li><li><div class="ja">条件と比べて<br>1行で知らせる</div><div class="ko" lang="ko">조건과 비교해 <br>한 줄로 알려 준다</div></li><li class="to" aria-hidden="true"></li><li class="me"><div class="ja">どうするかを<br>判断する</div><div class="ko" lang="ko">어떻게 할지 <br>판단한다</div></li></ol><div class="safe"><b><span class="ja">間違った知らせを減らす工夫</span><span class="ko" lang="ko">잘못된 알림을 줄이는 방법</span></b><ul><li><span class="ja">2日連続の終値と、週末の終値の両方がそろうまで知らせない</span><span class="ko" lang="ko">이틀 연속 종가와 주말 종가가 모두 맞아야 알린다</span></li><li><span class="ja">情報元によって判断が分かれたら、「まだ」とみなす</span><span class="ko" lang="ko">출처마다 판단이 갈리면 '아직'으로 본다</span></li><li><span class="ja">最新の日付のデータがなければ、推測せず「確認できず」と書く</span><span class="ko" lang="ko">최신 날짜의 데이터가 없으면, 추측하지 않고 '확인 못 함'이라고 쓴다</span></li></ul></div></div><div><h4><span class="ja">ニュースのまとめ</span><span class="ko" lang="ko">뉴스 정리</span><span class="ja when">毎朝</span><span class="ko when" lang="ko">매일 아침</span></h4><ol class="flow"><li><div class="ja">24時間以内の<br>ニュースを探す</div><div class="ko" lang="ko">24시간 안의 <br>소식을 찾는다</div></li><li class="to" aria-hidden="true"></li><li><div class="ja">記事を開いて、<br>日付と中身を確かめる</div><div class="ko" lang="ko">기사를 열어 <br>날짜와 내용을 확인한다</div></li><li class="to" aria-hidden="true"></li><li><div class="ja">分野ごとに1行、<br>出典をつけて届く</div><div class="ko" lang="ko">분야별로 한 줄씩, <br>출처를 붙여 온다</div></li><li class="to" aria-hidden="true"></li><li class="me"><div class="ja">深く読むものを<br>選ぶ</div><div class="ko" lang="ko">깊이 읽을 것을 <br>고른다</div></li></ol></div><div><h4><span class="ja">今日やることの整理</span><span class="ko" lang="ko">오늘 할 일 정리</span><span class="ja when">毎朝</span><span class="ko when" lang="ko">매일 아침</span></h4><ol class="flow"><li><div class="ja">メールの日程を<br>カレンダーに入れる</div><div class="ko" lang="ko">메일로 온 일정을 <br>캘린더에 넣는다</div></li><li class="to" aria-hidden="true"></li><li><div class="ja">カレンダーと<br>計画表を読む</div><div class="ko" lang="ko">캘린더와 <br>계획표를 읽는다</div></li><li class="to" aria-hidden="true"></li><li><div class="ja">今日やることを<br>1つにまとめて届く</div><div class="ko" lang="ko">오늘 할 일을 <br>하나로 모아 온다</div></li><li class="to" aria-hidden="true"></li><li class="me"><div class="ja">順番を決めて<br>始める</div><div class="ko" lang="ko">순서를 정해 <br>시작한다</div></li></ol></div></div>
+</main>
+</div>
+<script>(function(){var r=document.documentElement,b=document.querySelectorAll("[data-set]"),n=document.querySelectorAll("nav a"),T={ja:"日常の自動化｜イ・サンクォン",ko:"실생활 자동화 | 이상권"};
+function set(l){r.dataset.lang=l;r.lang=l;document.title=T[l];b.forEach(function(x){x.setAttribute("aria-pressed",String(x.dataset.set===l))});n.forEach(function(x){x.search=l==="ko"?"?lang=ko":""})}
+b.forEach(function(x){x.onclick=function(){set(x.dataset.set);history.replaceState(null,"",(x.dataset.set==="ko"?"?lang=ko":location.pathname)+location.hash)}});
+if(new URLSearchParams(location.search).get("lang")==="ko")set("ko")})()</script>
+</body>
+</html>

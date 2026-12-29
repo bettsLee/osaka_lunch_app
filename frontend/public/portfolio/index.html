@@ -44,10 +44,15 @@ a:focus-visible,button:focus-visible,.arch:focus-visible{outline:3px solid var(-
 .lang button[lang=ko]{font-family:Ko,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 .lang button[aria-pressed=true]{background:var(--blue);color:#fff;font-weight:700}
 
+nav{display:flex;flex-wrap:wrap;gap:4px 26px;padding-top:14px;font-size:15px;line-height:1.5}
+nav a{color:var(--sub);text-decoration:none;padding:2px 0 3px;border-bottom:2px solid transparent}
+nav a:hover{color:var(--blue)}
+nav a[aria-current]{color:var(--blue);font-weight:700;border-color:var(--blue)}
+
 .tag{display:inline-block;background:var(--blue);color:#fff;font-size:13px;font-weight:700;line-height:1;padding:6px 9px;border-radius:5px}
 .t1{font-size:33px;line-height:1.35;margin-top:12px;font-weight:700}
 .t2{font-size:17.5px;line-height:1.6;color:var(--blue);font-weight:700;margin-top:4px}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) 492px;gap:44px;padding-top:36px;align-items:center}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 492px;gap:44px;padding-top:30px;align-items:center}
 .info{margin-top:18px;display:grid;grid-template-columns:auto 1fr;gap:7px 16px;font-size:15px;line-height:1.65}
 .info div{display:contents}
 .info dt{color:var(--sub);white-space:nowrap}
@@ -115,10 +120,21 @@ section{margin-top:60px}
 .auto p{font-size:13.5px;line-height:1.65;color:var(--sub);margin-top:9px}
 .auto p a{margin:0 .4em 0 .2em;font-weight:700;white-space:nowrap}
 
-.life{margin-top:76px;border-top:3px solid var(--blue);padding-top:36px}
-.life .t1{margin-top:0}
-.life .auto{margin-top:28px}
-footer{margin-top:64px;padding-top:14px;border-top:1px solid var(--soft);font-size:13px;color:var(--sub)}
+.auto .desc{font-size:15px;color:var(--ink);margin:-4px 0 12px}
+.when{font-size:12.5px;font-weight:700;color:var(--blue);border:1px solid var(--edge);border-radius:5px;padding:2px 7px;margin-left:10px;vertical-align:.12em;white-space:nowrap}
+.decided{margin-top:14px;padding:14px 18px 18px;border-radius:10px;background:var(--pale);display:grid;gap:8px}
+.decided .cols{display:grid;grid-template-columns:1.12fr 30px 1fr;margin:0;font-size:13px;font-weight:700;color:var(--sub);text-align:center}
+.decided .cols>span:last-child{grid-column:3;color:var(--blue)}
+.decided .flow li:not(.to){background:#fff;padding:9px 14px;text-align:left;place-items:center start}
+.decided .flow li:first-child{flex-grow:1.12}
+.decided .flow li.me{background:var(--blue)}
+.safe{margin-top:14px;padding:14px 20px 15px;border-radius:10px;background:var(--pale);font-size:14.5px;line-height:1.65}
+.safe b{color:var(--blue)}
+.safe li{position:relative;padding-left:16px;margin-top:4px}
+.safe li::before{content:"";position:absolute;left:2px;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--blue)}
+.head{padding-top:36px}
+.head .lead{margin:14px 0 0}
+.head+.auto{margin-top:40px;gap:44px}
 
 @media (max-width:920px){
 .hero{grid-template-columns:1fr;gap:30px}
@@ -148,7 +164,9 @@ section{margin-top:48px}
 .flow li:not(.to){flex:none;padding:8px 12px}
 .flow br{display:none}
 .auto{gap:38px}
-.life{margin-top:56px}
+.decided{padding:12px 12px 14px;gap:18px}.decided .cols{display:none}
+.head{padding-top:26px}
+nav{gap:2px 20px;font-size:14px;padding-top:11px}
 }
 @media (min-width:701px){.ar.n{display:none}}
 @media print{.lang,.go{display:none}section{break-inside:avoid}}
@@ -158,6 +176,7 @@ section{margin-top:48px}
 <div class="wrap">
 <div class="top"><h1><span class="ja">ポートフォリオ</span><span class="ko" lang="ko">포트폴리오</span></h1><p class="name"><span><span class="ja">イ・サンクォン（LEE SANGKWON）</span><span class="ko" lang="ko">이상권 (LEE SANGKWON)</span></span><span><span class="ja">バックエンドエンジニア（実務 約4年）</span><span class="ko" lang="ko">백엔드 엔지니어 (실무 약 4년)</span></span></p>
 <div class="lang"><button type="button" data-set="ja" lang="ja" aria-pressed="true">日本語</button><button type="button" data-set="ko" lang="ko" aria-pressed="false">한국어</button></div></div>
+<nav><a href="/portfolio" aria-current=page><span class="ja">大阪990円ランチ図鑑</span><span class="ko" lang="ko">오사카 990엔 런치 도감</span></a><a href="/portfolio/automation"><span class="ja">日常の自動化</span><span class="ko" lang="ko">실생활 자동화</span></a></nav>
 <main>
 <header class="hero"><div><span class="tag"><span class="ja">個人プロジェクト</span><span class="ko" lang="ko">개인 프로젝트</span></span><h2 class="t1"><span class="ja">大阪990円ランチ図鑑</span><span class="ko" lang="ko">오사카 990엔 런치 도감</span></h2><p class="t2"><span class="ja">今ランチ営業中の990円以下のお店を、近くから選べるWebアプリ</span><span class="ko" lang="ko">지금 점심 영업 중인 990엔 이하 가게를 가까운 곳부터 고르는 웹 앱</span></p>
 <dl class="info"><div><dt><span class="ja">担当</span><span class="ko" lang="ko">담당</span></dt><dd><span class="ja">企画、設計、開発、公開、運用のすべてを一人で</span><span class="ko" lang="ko">기획, 설계, 개발, 공개, 운영을 모두 혼자</span></dd></div><div><dt><span class="ja">期間</span><span class="ko" lang="ko">기간</span></dt><dd><span class="ja">2026年10月から。11月に公開し、<i>3週間で約60人が利用</i></span><span class="ko" lang="ko">2026년 10월부터. 11월에 공개해 <i>3주간 약 60명이 이용</i></span></dd></div><div><dt><span class="ja">技術</span><span class="ko" lang="ko">기술</span></dt><dd><span class="ja">Next.js、TypeScript、Spring Boot、Java、PostgreSQL、Redis、AWS（SQS、Lambda）、Docker、Python、Gemini</span><span class="ko" lang="ko">Next.js, TypeScript, Spring Boot, Java, PostgreSQL, Redis, AWS (SQS, Lambda), Docker, Python, Gemini</span></dd></div></dl>
@@ -184,13 +203,11 @@ section{margin-top:48px}
 <path d="M575 160V204"/><path d="M822 160V204"/><path d="M480 224H315V164"/><path d="M480 248H154"/></g>
 <g font-size="12.5" fill="#3D4756"><text class="ja" x="584" y="85">保存</text><text class="ko" lang="ko" x="584" y="85">저장</text><text class="ja" x="831" y="82">書き込み</text><text class="ko" lang="ko" x="831" y="82">쓰기</text><text class="ja" x="699" y="-1" text-anchor="middle" font-size="11.5">一覧を読む</text><text class="ko" lang="ko" x="699" y="-1" text-anchor="middle" font-size="11.5">목록 읽기</text><text class="ja" x="398" y="265" text-anchor="middle">3回失敗したら</text><text class="ko" lang="ko" x="398" y="265" text-anchor="middle">3번 실패하면</text></g></svg></div>
 <div class="hi"><article><h4><b class="no">1</b><span class="big">40% → 100%</span></h4><p class="what"><span class="ja">ばらばらな紹介文を、信頼できるデータに</span><span class="ko" lang="ko">제각각인 소개 글을, 믿을 수 있는 데이터로</span></p><p><span class="ja">「土日は夜のみ」のように書き方が違う文章から、生成AIが営業曜日を読み取ります。根拠の文がない答えは「不明」にします。</span><span class="ko" lang="ko">'주말은 저녁만'처럼 가게마다 다르게 쓴 글에서 생성형 AI가 영업 요일을 읽습니다. 근거 문장이 없는 답은 '모름'으로 둡니다.</span></p><div class="bars"><span class="ja">正規表現</span><span class="ko" lang="ko">정규식</span><i class="g" style="--v:40%"></i><b>12/30</b><span class="ja">生成AI</span><span class="ko" lang="ko">생성형 AI</span><i class="" style="--v:100%"></i><b>30/30</b><small><span class="ja">自作の正解データ30店のうち、1週間分すべて正しい店</span><span class="ko" lang="ko">직접 만든 정답 데이터 30곳 중, 일주일이 모두 맞은 가게</span></small></div></article><article><h4><b class="no">2</b><span class="ja">失敗を見落とさない通知</span><span class="ko" lang="ko">실패를 놓치지 않는 알림</span></h4><p><span class="ja">送信をAWS SQSとLambdaに分け、3回失敗したらメールで知らせます。本番でわざと失敗させて確認しました。</span><span class="ko" lang="ko">발송을 AWS SQS와 Lambda로 나누고, 3번 실패하면 메일로 알려 줍니다. 운영에서 일부러 실패시켜 확인했습니다.</span></p></article><article><h4><b class="no">3</b><span class="ja">集中時の処理量 約1.8倍</span><span class="ko" lang="ko">몰릴 때 처리량 약 1.8배</span></h4><p><span class="ja">1日の利用上限を数える処理を、DBのロックからRedisへ移しました。毎秒1,366件が2,419件に（ローカルの負荷テスト）。</span><span class="ko" lang="ko">하루 이용 한도를 세는 처리를 DB 락에서 Redis로 옮겼습니다. 초당 1,366건에서 2,419건이 됐습니다 (로컬 부하 테스트).</span></p></article></div></section>
-<section id="ops"><h3 class="h"><span class="ja">運用の自動化</span><span class="ko" lang="ko">운영 자동화</span></h3><div class="auto"><div><h4><span class="ja">エラーが起きたら、約3分で修正PR</span><span class="ko" lang="ko">에러가 나면, 약 3분 뒤 수정 PR</span></h4><ol class="flow"><li><div class="ja">サーバーで<br>エラー発生</div><div class="ko" lang="ko">서버에서 <br>에러 발생</div></li><li class="to" aria-hidden="true"></li><li><div class="ja">GitHubに<br>自動で登録</div><div class="ko" lang="ko">GitHub에 <br>자동 등록</div></li><li class="to" aria-hidden="true"></li><li class=wide><div class="ja">Claudeが原因を調べ、<br>テストと修正を書く</div><div class="ko" lang="ko">Claude가 원인을 찾아 <br>테스트와 수정 작성</div></li><li class="to" aria-hidden="true"></li><li><div class="ja">報告書つきの<br>PRが届く</div><div class="ko" lang="ko">보고서가 달린 <br>PR 도착</div></li><li class="to" aria-hidden="true"></li><li class="me"><div class="ja">読んで、<br>マージするか決める</div><div class="ko" lang="ko">읽고, <br>머지할지 정한다</div></li></ol><p><span class="ja">実際の記録（2026年12月29日）：エラーからPRまで3分6秒</span><span class="ko" lang="ko">실제 기록 (2026년 12월 29일): 에러부터 PR까지 3분 6초</span> <a href="https://github.com/bettsLee/osaka_lunch_app/issues/181">Issue #181</a> <a href="https://github.com/bettsLee/osaka_lunch_app/pull/182">PR #182</a></p></div><div><h4><span class="ja">毎朝届く利用レポート</span><span class="ko" lang="ko">매일 아침 오는 이용 리포트</span></h4><ol class="flow"><li><div class="ja">利用の記録と<br>エラーを集める</div><div class="ko" lang="ko">이용 기록과 <br>에러를 모은다</div></li><li class="to" aria-hidden="true"></li><li><div class="ja">AIが変化を<br>短くまとめる</div><div class="ko" lang="ko">AI가 변화를 <br>짧게 정리한다</div></li><li class="to" aria-hidden="true"></li><li><div class="ja">スマホに<br>届く</div><div class="ko" lang="ko">휴대폰으로 <br>온다</div></li><li class="to" aria-hidden="true"></li><li class="me"><div class="ja">次に直すことを<br>決める</div><div class="ko" lang="ko">다음에 고칠 것을 <br>정한다</div></li></ol></div></div></section>
-<section class="life" id="life"><h2 class="t1"><span class="ja">日常の自動化</span><span class="ko" lang="ko">실생활 자동화</span></h2><p class="t2"><span class="ja">毎朝の情報集めと整理を、AIと定期実行に任せています</span><span class="ko" lang="ko">매일 아침 정보를 모으고 정리하는 일을 AI와 예약 실행에 맡깁니다</span></p><div class="auto"><div><h4><span class="ja">ETFのデータ分析</span><span class="ko" lang="ko">ETF 데이터 분석</span></h4><ol class="flow"><li><div class="ja">株価と出来高を<br>集める</div><div class="ko" lang="ko">주가와 거래량을 <br>모은다</div></li><li class="to" aria-hidden="true"></li><li><div class="ja">Pythonで<br>指標を計算</div><div class="ko" lang="ko">Python으로 <br>지표 계산</div></li><li class="to" aria-hidden="true"></li><li><div class="ja">決めた条件と比べて<br>知らせる</div><div class="ko" lang="ko">정한 조건과 비교해 <br>알려 준다</div></li><li class="to" aria-hidden="true"></li><li class="me"><div class="ja">どうするかを<br>判断する</div><div class="ko" lang="ko">어떻게 할지 <br>판단한다</div></li></ol><p><span class="ja">200日移動平均、ボリンジャーバンドなど。データが取れない日は、推測せず「確認できず」と書きます</span><span class="ko" lang="ko">200일 이동평균, 볼린저 밴드 등. 데이터를 못 받은 날은 추측하지 않고 '확인 못 함'이라고 씁니다</span></p></div><div><h4><span class="ja">ニュースのまとめ</span><span class="ko" lang="ko">뉴스 정리</span></h4><ol class="flow"><li><div class="ja">記事を開いて<br>中身を確かめる</div><div class="ko" lang="ko">기사를 열어 <br>내용을 확인한다</div></li><li class="to" aria-hidden="true"></li><li><div class="ja">複数の媒体を<br>並べて比べる</div><div class="ko" lang="ko">여러 매체를 <br>나란히 비교한다</div></li><li class="to" aria-hidden="true"></li><li><div class="ja">出典をつけて<br>短くまとめる</div><div class="ko" lang="ko">출처를 붙여 <br>짧게 정리한다</div></li><li class="to" aria-hidden="true"></li><li class="me"><div class="ja">深く読むものを<br>選ぶ</div><div class="ko" lang="ko">깊이 읽을 것을 <br>고른다</div></li></ol></div></div></section>
+<section id="ops"><h3 class="h"><span class="ja">運用の自動化</span><span class="ko" lang="ko">운영 자동화</span></h3><div class="auto"><div><h4><span class="ja">エラーが起きたら、約3分で修正PR</span><span class="ko" lang="ko">에러가 나면, 약 3분 뒤 수정 PR</span></h4><ol class="flow"><li><div class="ja">サーバーで<br>エラー発生</div><div class="ko" lang="ko">서버에서 <br>에러 발생</div></li><li class="to" aria-hidden="true"></li><li><div class="ja">GitHubに<br>自動で登録</div><div class="ko" lang="ko">GitHub에 <br>자동 등록</div></li><li class="to" aria-hidden="true"></li><li class=wide><div class="ja">Claudeが原因を調べ、<br>テストと修正を書く</div><div class="ko" lang="ko">Claude가 원인을 찾아 <br>테스트와 수정 작성</div></li><li class="to" aria-hidden="true"></li><li><div class="ja">報告書つきの<br>PRが届く</div><div class="ko" lang="ko">보고서가 달린 <br>PR 도착</div></li><li class="to" aria-hidden="true"></li><li class="me"><div class="ja">読んで、<br>マージするか決める</div><div class="ko" lang="ko">읽고, <br>머지할지 정한다</div></li></ol><p><span class="ja">実際の記録（2026年12月29日）：エラーからPRまで3分6秒</span><span class="ko" lang="ko">실제 기록 (2026년 12월 29일): 에러부터 PR까지 3분 6초</span> <a href="https://github.com/bettsLee/osaka_lunch_app/issues/181">Issue #181</a> <a href="https://github.com/bettsLee/osaka_lunch_app/pull/182">PR #182</a></p></div><div><h4><span class="ja">利用の数字を毎朝受け取り、次の判断に使う</span><span class="ko" lang="ko">이용 숫자를 매일 아침 받아, 다음 결정에 쓴다</span></h4><ol class="flow"><li><div class="ja">Amplitudeに<br>使われ方がたまる</div><div class="ko" lang="ko">Amplitude에 <br>사용 기록이 쌓인다</div></li><li class="to" aria-hidden="true"></li><li><div class="ja">Claudeが前日の数字を<br>段階ごとに整理</div><div class="ko" lang="ko">Claude가 어제 숫자를 <br>단계별로 정리</div></li><li class="to" aria-hidden="true"></li><li><div class="ja">気になる点も一緒に<br>スマホとメールへ</div><div class="ko" lang="ko">이상한 점과 함께 <br>휴대폰과 메일로</div></li><li class="to" aria-hidden="true"></li><li class="me"><div class="ja">数字を見て、<br>次にやることを決める</div><div class="ko" lang="ko">숫자를 보고, <br>다음 할 일을 정한다</div></li></ol><p><span class="ja">見る数字：利用者、アプリを開く → 結果を見る → 行くお店を決める → 到着の人数、どこから来たか、言語、エラー。ボットと自分の端末は除いて数えます</span><span class="ko" lang="ko">보는 숫자: 이용자, 앱 열기 → 결과 보기 → 갈 가게 정하기 → 도착한 사람 수, 유입 경로, 언어, 오류. 봇과 제 기기는 빼고 셉니다</span></p><div class="decided"><p class="cols" aria-hidden="true"><span><span class="ja">見た数字</span><span class="ko" lang="ko">본 숫자</span></span><span><span class="ja">決めたこと</span><span class="ko" lang="ko">정한 것</span></span></p><ol class="flow"><li><div class="ja">公開1週目は45人。投稿した日に集中し、また来る人は少なかった</div><div class="ko" lang="ko">공개 첫 주 45명. 글을 올린 날에만 오고, 다시 온 사람은 적었다</div></li><li class="to" aria-hidden="true"></li><li class="me"><div class="ja">宣伝と機能の追加を止め、設計の改善に時間を使う</div><div class="ko" lang="ko">홍보와 기능 추가를 멈추고, 설계를 고치는 데 시간을 쓴다</div></li></ol><ol class="flow"><li><div class="ja">代表メニューを表示できなかったのが23%。サーバーが止まっている時間だった</div><div class="ko" lang="ko">대표 메뉴를 못 보여 준 경우가 23%. 서버가 잠든 시간이었다</div></li><li class="to" aria-hidden="true"></li><li class="me"><div class="ja">サーバーを起こしておく時間を延ばす</div><div class="ko" lang="ko">서버를 깨워 두는 시간을 늘린다</div></li></ol><ol class="flow"><li><div class="ja">12月に入り、利用者が減った</div><div class="ko" lang="ko">12월 들어 이용자가 줄었다</div></li><li class="to" aria-hidden="true"></li><li class="me"><div class="ja">AIで整理する処理を、毎日から週1回に減らす</div><div class="ko" lang="ko">AI로 정리하는 작업을, 매일에서 주 1번으로 줄인다</div></li></ol></div></div></div></section>
 </main>
-<footer><span class="ja">このページもClaude Codeと作りました。</span><span class="ko" lang="ko">이 페이지도 Claude Code와 만들었습니다.</span></footer>
 </div>
-<script>(function(){var r=document.documentElement,b=document.querySelectorAll("[data-set]"),T={ja:"イ・サンクォン ポートフォリオ",ko:"이상권 포트폴리오"};
-function set(l){r.dataset.lang=l;r.lang=l;document.title=T[l];b.forEach(function(x){x.setAttribute("aria-pressed",String(x.dataset.set===l))})}
+<script>(function(){var r=document.documentElement,b=document.querySelectorAll("[data-set]"),n=document.querySelectorAll("nav a"),T={ja:"イ・サンクォン ポートフォリオ",ko:"이상권 포트폴리오"};
+function set(l){r.dataset.lang=l;r.lang=l;document.title=T[l];b.forEach(function(x){x.setAttribute("aria-pressed",String(x.dataset.set===l))});n.forEach(function(x){x.search=l==="ko"?"?lang=ko":""})}
 b.forEach(function(x){x.onclick=function(){set(x.dataset.set);history.replaceState(null,"",(x.dataset.set==="ko"?"?lang=ko":location.pathname)+location.hash)}});
 if(new URLSearchParams(location.search).get("lang")==="ko")set("ko")})()</script>
 </body>

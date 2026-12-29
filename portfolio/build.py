@@ -1,6 +1,6 @@
-"""포트폴리오 링크 페이지(/portfolio) 만들기 (12/29, OL-111)
+"""포트폴리오 링크 페이지(/portfolio, /portfolio/automation) 만들기 (12/29, OL-111)
 
-    python3 portfolio/build.py           글(content.py)과 모양(style.css)을 HTML 한 장으로
+    python3 portfolio/build.py           글(content.py)과 모양(style.css)을 페이지마다 HTML 한 장으로
     python3 portfolio/build.py --fonts   글자를 새로 썼으면: 쓴 글자만 담은 글꼴도 다시 만듦 (pip install fonttools brotli)
 
 화면 사진은 앱에 견본 데이터를 넣고 찍은 것. 핫페퍼와 구글 내용(가게 이름, 사진)이 들어간 화면은 올리지 않음
@@ -72,7 +72,7 @@ def img(name, alt):
     return "".join(f'<img class="{l}" src="/portfolio/{name}-{l}.jpg" width="741" height="1482" loading="lazy" alt="{a}">' for l, a in zip(("ja", "ko"), alt))
 
 
-# ---- 1부. 프로젝트
+# ---- 오사카 990엔 런치 도감
 a = APP_SEC
 hero = f'''<header class="hero"><div><span class="tag">{t(a['tag'])}</span><h2 class="t1">{t(a['h'])}</h2><p class="t2">{t(a['sub'])}</p>
 <dl class="info">{"".join(f'<div><dt>{t(x)}</dt><dd>{t(y)}</dd></div>' for x, y in a['info'])}</dl>
@@ -118,37 +118,53 @@ s_des = f'''<section id="design"><h3 class="h">{t(d['h'])}</h3><div class="arch"
 def flow(x):
     widest = max(x["flow"], key=lambda c: max(map(len, c[0].split("<br>"))))
     chips = TO.join(f"<li{' class=wide' if c is widest and len(x['flow']) > 3 else ''}>{t(c, 'div')}</li>" for c in x["flow"])
-    note = ""
+    out = f'<div><h4>{t(x["h"])}{t(x["when"], cls="when") if "when" in x else ""}</h4>'
+    if "p" in x:
+        out += f'<p class="desc">{t(x["p"])}</p>'
+    out += f'<ol class="flow">{chips}{TO}<li class="me">{t(x["me"], "div")}</li></ol>'
     if "note" in x:
-        note = f'<p>{t(x["note"])}{"".join(f" <a href=\"{GH}/{u}\">{n}</a>" for u, n in x.get("links", []))}</p>'
-    return f'<div><h4>{t(x["h"])}</h4><ol class="flow">{chips}{TO}<li class="me">{t(x["me"], "div")}</li></ol>{note}</div>'
+        links = "".join(f' <a href="{GH}/{u}">{n}</a>' for u, n in x.get("links", []))
+        out += f'<p>{t(x["note"])}{links}</p>'
+    if "decided" in x:
+        q = x["decided"]
+        out += (f'<div class="decided"><p class="cols" aria-hidden="true"><span>{t(q["cols"][0])}</span><span>{t(q["cols"][1])}</span></p>'
+                + "".join(f'<ol class="flow"><li>{t(a, "div")}</li>{TO}<li class="me">{t(b, "div")}</li></ol>' for a, b in q["rows"]) + "</div>")
+    if "safe" in x:
+        out += f'<div class="safe"><b>{t(x["safe"]["h"])}</b><ul>{"".join(f"<li>{t(y)}</li>" for y in x["safe"]["li"])}</ul></div>'
+    return out + "</div>"
 
 
 auto = lambda items: f'<div class="auto">{"".join(flow(x) for x in items)}</div>'
 s_ops = f'<section id="ops"><h3 class="h">{t(OPS["h"])}</h3>{auto(OPS["items"])}</section>'
 
-# ---- 2부. 실생활
-s_life = f'''<section class="life" id="life"><h2 class="t1">{t(LIFE['h'])}</h2><p class="t2">{t(LIFE['sub'])}</p>{auto(LIFE['items'])}</section>'''
+# ---- 실생활 자동화
+life = f'''<header class="head"><h2 class="t1">{t(LIFE['h'])}</h2><p class="t2">{t(LIFE['sub'])}</p><p class="lead">{t(LIFE['lead'])} <span class="key">{t(KEY)}</span></p></header>
+{auto(LIFE['items'])}'''
+BODY = dict(app="\n".join((hero, s_ai, s_des, s_ops)), life=life)
 
 CSS = (HERE / "style.css").read_text(encoding="utf-8")
-JS = '''(function(){var r=document.documentElement,b=document.querySelectorAll("[data-set]"),T={ja:"%s",ko:"%s"};
-function set(l){r.dataset.lang=l;r.lang=l;document.title=T[l];b.forEach(function(x){x.setAttribute("aria-pressed",String(x.dataset.set===l))})}
+JS = '''(function(){var r=document.documentElement,b=document.querySelectorAll("[data-set]"),n=document.querySelectorAll("nav a"),T={ja:"%s",ko:"%s"};
+function set(l){r.dataset.lang=l;r.lang=l;document.title=T[l];b.forEach(function(x){x.setAttribute("aria-pressed",String(x.dataset.set===l))});n.forEach(function(x){x.search=l==="ko"?"?lang=ko":""})}
 b.forEach(function(x){x.onclick=function(){set(x.dataset.set);history.replaceState(null,"",(x.dataset.set==="ko"?"?lang=ko":location.pathname)+location.hash)}});
-if(new URLSearchParams(location.search).get("lang")==="ko")set("ko")})()''' % META["title"]
+if(new URLSearchParams(location.search).get("lang")==="ko")set("ko")})()'''
 
-page = f'''<!doctype html>
+
+def page(key):
+    m = PAGES[key]
+    nav = "".join(f'<a href="/{PAGES[k]["path"]}"{" aria-current=page" if k == key else ""}>{t(n)}</a>' for k, n in TOP["nav"])
+    return f'''<!doctype html>
 <html lang="ja" data-lang="ja" translate="no">
 <head>
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{META['title'][0]}</title>
-<meta name="description" content="{META['desc']}">
+<title>{m['title'][0]}</title>
+<meta name="description" content="{m['desc']}">
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
-<meta property="og:title" content="{META['title'][0]}">
-<meta property="og:description" content="{META['desc']}">
-<meta property="og:url" content="{APP}portfolio">
+<meta property="og:title" content="{m['title'][0]}">
+<meta property="og:description" content="{m['desc']}">
+<meta property="og:url" content="{APP}{m['path']}">
 <meta property="og:image" content="{APP}portfolio/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icons/icon-192.png">
@@ -159,27 +175,29 @@ page = f'''<!doctype html>
 <div class="wrap">
 <div class="top"><h1>{t(TOP['h'])}</h1><p class="name">{"".join(f"<span>{t(w)}</span>" for w in TOP['who'])}</p>
 <div class="lang"><button type="button" data-set="ja" lang="ja" aria-pressed="true">日本語</button><button type="button" data-set="ko" lang="ko" aria-pressed="false">한국어</button></div></div>
+<nav>{nav}</nav>
 <main>
-{hero}
-{s_ai}
-{s_des}
-{s_ops}
-{s_life}
+{BODY[key]}
 </main>
-<footer>{t(FOOT)}</footer>
 </div>
-<script>{JS}</script>
+<script>{JS % m['title']}</script>
 </body>
 </html>
 '''
 
 
-def body_text(lang):
-    """화면에 보이는 글자만 (lang: ja 또는 ko)"""
+HTML = {k: page(k) for k in PAGES}
+
+
+def body_text(lang, key=None):
+    """화면에 보이는 글자만 (lang: ja 또는 ko, key가 없으면 두 페이지 모두)"""
     other = "ko" if lang == "ja" else "ja"
-    body = page[page.index("<body>"):page.index("<script>")]
-    body = re.sub(rf'<(\w+) class="{other}[ "][^>]*>.*?</\1>', "", body, flags=re.S)
-    return re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", body)))
+    out = ""
+    for k, h in HTML.items():
+        if key in (None, k):
+            body = re.sub(rf'<(\w+) class="{other}[ "][^>]*>.*?</\1>', "", h[h.index("<body>"):h.index("<script>")], flags=re.S)
+            out += re.sub(r"<[^>]+>", " ", body)
+    return re.sub(r"\s+", " ", H.unescape(out))
 
 
 # 일본어는 BIZ UDPGothic, 한국어는 Pretendard (둘 다 SIL OFL). 쓴 글자만 남겨 한 벌 수 MB를 수십 KB로
@@ -212,10 +230,11 @@ def missing(lang):
     return "".join(c for c in CHARS[lang] if ord(c) > 32 and ord(c) not in have and c not in "日本語한국어")
 
 
-(OUT / "index.html").write_text(page, encoding="utf-8")
+for k, name in (("app", "index.html"), ("life", "automation.html")):
+    (OUT / name).write_text(HTML[k], encoding="utf-8")
+    print(f"{name}: 일본어 {len(body_text('ja', k).replace(' ', ''))}자, 한국어 {len(body_text('ko', k).replace(' ', ''))}자, {len(HTML[k].encode()) // 1024}KB")
 if "--fonts" in sys.argv:
     fonts()
-print(f"일본어 {len(body_text('ja').replace(' ', ''))}자, 한국어 {len(body_text('ko').replace(' ', ''))}자, {len(page.encode()) // 1024}KB")
 for l in ("ja", "ko"):
     if missing(l):
         print(f"글꼴에 없는 글자({l}):", missing(l), "→ --fonts를 붙여서 다시")
