@@ -118,6 +118,7 @@ section{margin-top:60px}
 .decided b{display:block;font-size:12.5px;line-height:1.4;color:var(--blue);margin-bottom:2px}
 .decided .got>div{width:100%;font-size:13.5px;line-height:1.5;color:var(--body)}
 .decided strong{display:block;font-size:min(27px,2.5vw);line-height:1.2;color:var(--blue);white-space:nowrap}
+.decided small{display:block;margin-top:6px;font-size:12.5px;line-height:1.5;color:var(--sub);text-wrap:pretty}
 .ba{display:grid;gap:3px;margin:6px 0 5px}
 .ba i{height:7px;min-width:3px;width:var(--v);border-radius:2px;background:var(--blue)}
 .ba .g{background:#A9B6CC}
