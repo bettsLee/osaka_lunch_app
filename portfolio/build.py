@@ -212,7 +212,7 @@ s_ops = f'<section id="ops"><h3 class="h">{t(OPS["h"])}</h3>{auto(OPS["items"])}
 b = BETA
 cards = "".join(f'<li><div class="say">{t(src, "b")}{t(said, "p")}</div>{t(did, "div", "did")}{t(got, "small")}</li>' for src, said, did, got in b["cards"])
 links = " ".join(f'<a href="{GH}/{u}">{n}</a>' for u, n in b["links"])
-s_beta = f'<section id="beta"><h3 class="h">{t(b["h"])}</h3><p class="lead">{t(b["lead"])}</p><ol class="beta">{cards}</ol><p class="src">{t(b["note"])} {links}</p></section>'
+s_beta = f'<section id="beta"><h3 class="h">{t(b["h"])}</h3><p class="lead">{t(b["lead"])}</p><ol class="beta">{cards}</ol><p class="src">{t(b["calc"])}</p><p class="src">{t(b["note"])} {links}</p></section>'
 
 # ---- 실생활 자동화
 job, tube, daily = LIFE["job"], LIFE["tube"], LIFE["daily"]
