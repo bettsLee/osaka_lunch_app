@@ -12,7 +12,7 @@ body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.75 Ja,"BIZ UDPGot
 h1,h2,h3,h4,p,ul,ol,dl,dd,figure{margin:0;padding:0}
 ol,ul{list-style:none}
 h2,h3,h4{text-wrap:balance}
-:root[data-lang=ja] :is(h2,h3,h4,h5,h6,p,.flow li,.hub li){word-break:auto-phrase}
+:root[data-lang=ja] :is(h2,h3,h4,h5,h6,p,.flow li,.hub li,.beta li){word-break:auto-phrase}
 .info i{font-style:normal;white-space:nowrap}
 a{color:var(--blue);text-underline-offset:.2em}
 a:focus-visible,button:focus-visible,.arch:focus-visible{outline:3px solid var(--edge);outline-offset:3px}
@@ -115,6 +115,7 @@ section{margin-top:60px}
 .decided b{font-size:13px;line-height:1.4;color:var(--blue)}
 .decided small{font-size:13px;line-height:1.5;font-weight:400;color:var(--sub)}
 .decided .me :is(b,small){color:#E6EDFC}
+.decided strong{font-size:36px;line-height:1.2;color:var(--blue)}
 .out{margin-top:12px;padding:16px 24px 15px;border:2px solid var(--blue);border-radius:10px;background:#fff}
 .out h6{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:16.5px;line-height:1.5}
 .out h6 svg{flex:none;width:14px;fill:var(--ink)}
@@ -122,12 +123,25 @@ section{margin-top:60px}
 .out ul{display:grid;grid-template-columns:auto auto auto 1fr;column-gap:18px}
 .out li{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;padding:8px 0}
 .out b{font-size:14.5px;color:var(--ink)}
-.out strong{font-size:38px;line-height:1.15;text-align:right;white-space:nowrap}
+.out strong{font-size:38px;line-height:1.15;color:var(--ink);text-align:right;white-space:nowrap}
 .out small{font-size:14.5px;white-space:nowrap}
 .out li:last-child :is(b,strong){color:var(--blue)}
 .ppl{display:block;width:100%;height:auto;fill:#C9D6EF}
 .ppl .o{fill:var(--ink)}
 .auto .out p{margin:0;padding-top:12px;font-size:15px;line-height:1.5;font-weight:700;color:var(--ink)}
+
+/* 베타 테스트로 고친 것: 위 = 불편한 점, 파란 칸 = 고친 것, 아래 = 그 뒤 */
+#beta .lead{margin-bottom:16px}
+.beta{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,auto);column-gap:14px}
+.beta li{grid-row:span 3;display:grid;grid-template-rows:subgrid;border:1px solid var(--line);border-radius:10px;overflow:hidden;text-align:center}
+.beta .say{padding:16px 12px 18px;background:var(--pale)}
+.beta b{font-size:13px;line-height:1.4;color:var(--blue)}
+.beta .say p{margin-top:5px;font-size:16.5px;line-height:1.5;font-weight:700}
+.beta .did{position:relative;display:grid;place-items:center;padding:22px 12px 15px;background:var(--blue);color:#fff;font-size:15.5px;line-height:1.55;font-weight:700}
+.beta .did::before{content:"";position:absolute;top:0;left:50%;margin-left:-11px;border:11px solid transparent;border-top-color:var(--pale);border-bottom:0}
+.beta small{display:grid;place-items:center;padding:12px 14px 13px;font-size:13.5px;line-height:1.55;color:var(--body);text-wrap:balance}
+.src{margin-top:10px;font-size:13.5px;line-height:1.65;color:var(--sub)}
+.src a{margin-left:.4em;font-weight:700;white-space:nowrap}
 
 /* 대화방 이름과 시간 */
 .talk{flex:none;width:18px;height:16px;fill:none;stroke:var(--blue);stroke-width:1.8;stroke-linejoin:round}
@@ -192,6 +206,7 @@ section{margin-top:48px}
 .flow br{display:none}
 .auto{gap:38px}
 .decided{padding:16px 14px 14px}.out{padding:14px 16px 13px}.out ul{grid-template-columns:auto auto 1fr;column-gap:12px}.out li{padding:10px 0 12px;row-gap:7px}.out strong{font-size:34px}.ppl{grid-column:1/-1}
+.beta{display:grid;grid-template:none;gap:14px}.beta li{grid-row:auto;grid-template-rows:auto}.beta br{display:none}
 .hub{display:flex;flex-direction:column}.hub>ul{grid-template-columns:1fr 1fr}.hub li{padding:9px 10px;gap:8px;font-size:13px}.hub li b{font-size:15px}.join{display:none}
 .hub .ar.n{align-self:center}.hub .bx.me,.hub .bx.cc{margin:0}
 .lanes{gap:30px}.lane li.room,.lane li.me{flex:none}.lane .to{width:18px}
