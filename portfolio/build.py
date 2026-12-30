@@ -164,15 +164,24 @@ s_des = f'''<section id="design"><h3 class="h">{t(d['h'])}</h3><div class="arch"
 <div class="hi">{"".join(prob(i, p) for i, p in enumerate(d['items'], 1))}</div></section>'''
 
 
-def ba(bars):
-    """앞뒤를 견주는 막대: 회색 = 전, 파랑 = 뒤"""
-    return '<div class="ba" aria-hidden="true">' + "".join(f'<i class="{c}" style="--v:{v / max(bars):.1%}"></i>' for c, v in zip(("g", ""), bars)) + "</div>"
+PERSON = '<circle cx="7" cy="4" r="3.600"/><path d="M.6 17v-2.200a6.400 6.400 0 0 1 12.800 0V17z"/>'
 
 
-def case(src, saw, did, got, what, bars, left=None):
-    """숫자를 보고 정한 일 한 줄: 본 숫자 → 정한 것 → 결과. 막대는 회색 = 전, 파랑 = 뒤. left = 아직 남은 경우와 그 이유"""
-    return (f'<ol class="flow"><li><div>{t(src, "b")}{t(saw)}</div></li>{TO}<li class="me">{t(did, "div")}</li>{TO}'
-            f'<li class="got"><div>{t(got, "strong")}{ba(bars)}{t(what)}{t(left, "small") if left else ""}</div></li></ol>')
+def people(left, n, most):
+    """한 사람 = 그림 하나. 진한 그림 = 나간 고객"""
+    dark = ' class="o"'
+    return (f'<svg class="ppl" viewBox="0 0 {most * 20 - 6} 17" aria-hidden="true">'
+            + "".join(f'<use href="#p" x="{i * 20}"{dark if i < left else ""}/>' for i in range(n)) + "</svg>")
+
+
+def decided(q):
+    """데이터를 보고 고친 일 하나: 문제 → 고객의 행동 → 바꾼 것, 그 아래에 앞뒤 결과"""
+    steps = TO.join(f'<li{" class=me" if i == len(q["steps"]) - 1 else ""}>{t(a, "b")}<div>{t(b)}</div>{t(c, "small")}</li>' for i, (a, b, c) in enumerate(q["steps"]))
+    most = max(n for _, _, n in q["rows"])
+    rows = "".join(f'<li>{t(name, "b")}<strong>{left / n:.0%}</strong>{t((f"{n}人のうち{left}人", f"{n}명 중 {left}명"), "small")}{people(left, n, most)}</li>' for name, left, n in q["rows"])
+    return (f'<div class="decided">{t(q["h"], "h5")}<ol class="flow">{steps}</ol>'
+            f'<div class="out"><h6><svg viewBox="0 0 14 17" aria-hidden="true"><g id="p">{PERSON}</g></svg>{t(q["out"])}</h6><ul>{rows}</ul><p>{t(q["also"])}</p></div>'
+            f'<p>{t(q["note"])} <a href="{GH}/{q["link"][0]}">{q["link"][1]}</a></p></div>')
 
 
 def flow(x):
@@ -186,11 +195,7 @@ def flow(x):
         links = "".join(f' <a href="{GH}/{u}">{n}</a>' for u, n in x.get("links", []))
         out += f'<p>{t(x["note"])}{links}</p>'
     if "decided" in x:
-        q = x["decided"]
-        best = "".join(f'<div>{t(got, "strong")}{ba(bars)}{t(what)}{t(left, "small")}</div>' for got, bars, what, left in q["sum"])
-        out += (f'<div class="decided">{t(q["h"], "h5")}<div class="sum">{best}</div><p class="cols" aria-hidden="true">'
-                + "".join(f"<span>{t(c)}</span>" for c in q["cols"]) + "</p>" + "".join(case(*r) for r in q["rows"])
-                + f'<p>{t(q["note"])} <a href="{GH}/{q["link"][0]}">{q["link"][1]}</a></p></div>')
+        out += decided(x["decided"])
     if "safe" in x:
         out += f'<div class="safe"><b>{t(x["safe"]["h"])}</b><ul>{"".join(f"<li>{t(y)}</li>" for y in x["safe"]["li"])}</ul></div>'
     return out + "</div>"
