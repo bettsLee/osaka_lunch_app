@@ -107,12 +107,20 @@ section{margin-top:60px}
 
 .auto .desc{font-size:15px;color:var(--ink);margin:-4px 0 12px}
 .when{font-size:12.5px;font-weight:700;color:var(--blue);border:1px solid var(--edge);border-radius:5px;padding:2px 7px;margin-left:10px;vertical-align:.12em;white-space:nowrap}
-.decided{margin-top:14px;padding:14px 18px 18px;border-radius:10px;background:var(--pale);display:grid;gap:8px}
-.decided .cols{display:grid;grid-template-columns:1.12fr 30px 1fr;margin:0;font-size:13px;font-weight:700;color:var(--sub);text-align:center}
-.decided .cols>span:last-child{grid-column:3;color:var(--blue)}
-.decided .flow li:not(.to){background:#fff;padding:9px 14px;text-align:left;place-items:center start}
-.decided .flow li:first-child{flex-grow:1.12}
+/* 숫자를 보고 정한 일: 본 숫자 → 정한 것 → 결과 */
+.decided{margin-top:14px;padding:14px 18px 14px;border-radius:10px;background:var(--pale);display:grid;gap:8px;--cols:1.25fr 30px 1fr 30px .95fr}
+.decided .cols{display:grid;grid-template-columns:var(--cols);margin:0;font-size:13px;font-weight:700;color:var(--sub);text-align:center}
+.decided .cols>span:nth-child(2){grid-column:3;color:var(--blue)}
+.decided .cols>span:nth-child(3){grid-column:5}
+.decided .flow{display:grid;grid-template-columns:var(--cols)}
+.decided .flow li:not(.to){background:#fff;padding:12px 16px;text-align:left;place-items:center start;text-wrap:pretty}
 .decided .flow li.me{background:var(--blue)}
+.decided b{display:block;font-size:12.5px;line-height:1.4;color:var(--blue);margin-bottom:2px}
+.decided .got>div{width:100%;font-size:13.5px;line-height:1.5;color:var(--body)}
+.decided strong{display:block;font-size:min(27px,2.5vw);line-height:1.2;color:var(--blue);white-space:nowrap}
+.ba{display:grid;gap:3px;margin:6px 0 5px}
+.ba i{height:7px;min-width:3px;width:var(--v);border-radius:2px;background:var(--blue)}
+.ba .g{background:#A9B6CC}
 
 /* 대화방 이름과 시간 */
 .talk{flex:none;width:18px;height:16px;fill:none;stroke:var(--blue);stroke-width:1.8;stroke-linejoin:round}
@@ -153,7 +161,7 @@ section{margin-top:60px}
 .shots{max-width:560px}
 .note{text-align:left}
 }
-@media (max-width:700px){
+@media (max-width:760px){
 .wrap{padding:20px 18px 44px}
 .top h1{font-size:21px}.name{font-size:13px}
 .lang{grid-area:1/2/2/3;align-self:center}.name{grid-area:2/1/3/3;margin-top:4px}.lang button{padding:8px 10px}
@@ -176,7 +184,7 @@ section{margin-top:48px}
 .flow li:not(.to){flex:none;padding:8px 12px}
 .flow br{display:none}
 .auto{gap:38px}
-.decided{padding:12px 12px 14px;gap:18px}
+.decided{padding:12px 12px 14px;gap:20px}.decided .flow{display:flex}.decided strong{font-size:27px}
 .hub{display:flex;flex-direction:column}.hub>ul{grid-template-columns:1fr 1fr}.hub li{padding:9px 10px;gap:8px;font-size:13px}.hub li b{font-size:15px}.join{display:none}
 .hub .ar.n{align-self:center}.hub .bx.me,.hub .bx.cc{margin:0}
 .lanes{gap:30px}.lane li.room,.lane li.me{flex:none}.lane .to{width:18px}
@@ -184,5 +192,5 @@ section{margin-top:48px}
 .head{padding-top:26px}
 nav{gap:2px 20px;font-size:14px;padding-top:11px}
 }
-@media (min-width:701px){.ar.n{display:none}}
+@media (min-width:761px){.ar.n{display:none}}
 @media print{.lang,.go{display:none}section{break-inside:avoid}}
