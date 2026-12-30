@@ -182,9 +182,9 @@ def result(q):
 
 
 def decided(q):
-    """고친 일 하나를 왼쪽에서 오른쪽으로. 파란 칸 = 바꾼 것(me번째, 없으면 마지막). 글이 아니라 숫자면 크게"""
-    me = q.get("me", len(q["steps"]) - 1)
-    steps = TO.join(f'<li{" class=me" if i == me else ""}>{t(a, "b")}{f"<strong>{b}</strong>" if isinstance(b, str) else t(b, "div")}{t(c, "small")}</li>' for i, (a, b, c) in enumerate(q["steps"]))
+    """고친 일 하나를 왼쪽에서 오른쪽으로. 마지막 파란 칸 = 바꾼 것"""
+    me = len(q["steps"]) - 1
+    steps = TO.join(f'<li{" class=me" if i == me else ""}>{t(a, "b")}{t(b, "div")}{t(c, "small")}</li>' for i, (a, b, c) in enumerate(q["steps"]))
     return (f'<div class="decided">{t(q["h"], "h5")}<ol class="flow">{steps}</ol>{result(q) if "rows" in q else ""}'
             f'<p>{t(q["note"])} <a href="{GH}/{q["link"][0]}">{q["link"][1]}</a></p></div>')
 
