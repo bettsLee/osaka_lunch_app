@@ -110,7 +110,7 @@ section{margin-top:60px}
 /* 데이터를 보고 고친 일: 문제 → 고객의 행동 → 바꾼 것, 아래에 앞뒤 결과 */
 .decided{margin-top:16px;padding:20px 22px 16px;border-radius:12px;background:var(--pale)}
 .decided h5{margin:0 0 14px;font-size:18px;line-height:1.5;text-wrap:balance}
-.decided .flow li:not(.to){background:#fff;padding:15px 10px 14px;gap:7px;font-size:15.5px;font-weight:700}
+.decided .flow li:not(.to){align-content:start;background:#fff;padding:15px 10px 14px;gap:7px;font-size:15.5px;font-weight:700}
 .decided .flow li.me{background:var(--blue)}
 .decided b{font-size:13px;line-height:1.4;color:var(--blue)}
 .decided small{font-size:13px;line-height:1.5;font-weight:400;color:var(--sub)}
@@ -139,7 +139,7 @@ section{margin-top:60px}
 .beta .did{position:relative;display:grid;place-items:center;padding:22px 12px 15px;background:var(--blue);color:#fff;font-size:15.5px;line-height:1.55;font-weight:700}
 .beta .did::before{content:"";position:absolute;top:0;left:50%;margin-left:-11px;border:11px solid transparent;border-top-color:var(--pale);border-bottom:0}
 .beta small{display:grid;place-items:center;padding:12px 14px 13px;font-size:13.5px;line-height:1.55;color:var(--body);text-wrap:balance}
-.src{margin-top:10px;font-size:13.5px;line-height:1.65;color:var(--sub)}
+.src{margin-top:8px;font-size:13.5px;line-height:1.65;color:var(--sub)}
 .src a{margin-left:.4em;font-weight:700;white-space:nowrap}
 
 /* 대화방 이름과 시간 */
