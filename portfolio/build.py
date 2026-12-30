@@ -174,13 +174,18 @@ def people(left, n, most):
             + "".join(f'<use href="#p" x="{i * 20}"{dark if i < left else ""}/>' for i in range(n)) + "</svg>")
 
 
-def decided(q):
-    """데이터를 보고 고친 일 하나: 문제 → 고객의 행동 → 바꾼 것, 그 아래에 앞뒤 결과"""
-    steps = TO.join(f'<li{" class=me" if i == len(q["steps"]) - 1 else ""}>{t(a, "b")}<div>{t(b)}</div>{t(c, "small")}</li>' for i, (a, b, c) in enumerate(q["steps"]))
+def result(q):
+    """앞뒤 결과: 비율, 사람 수, 사람 그림"""
     most = max(n for _, _, n in q["rows"])
-    rows = "".join(f'<li>{t(name, "b")}<strong>{left / n:.0%}</strong>{t((f"{n}人のうち{left}人", f"{n}명 중 {left}명"), "small")}{people(left, n, most)}</li>' for name, left, n in q["rows"])
-    return (f'<div class="decided">{t(q["h"], "h5")}<ol class="flow">{steps}</ol>'
-            f'<div class="out"><h6><svg viewBox="0 0 14 17" aria-hidden="true"><g id="p">{PERSON}</g></svg>{t(q["out"])}</h6><ul>{rows}</ul><p>{t(q["also"])}</p></div>'
+    rows = "".join(f'<li>{t(name, "b")}<strong>{left / n:.0%}</strong>{t((f"{n}人中{left}人", f"{n}명 중 {left}명"), "small")}{people(left, n, most)}</li>' for name, left, n in q["rows"])
+    return f'<div class="out"><h6><svg viewBox="0 0 14 17" aria-hidden="true"><g id="p">{PERSON}</g></svg>{t(q["out"])}</h6><ul>{rows}</ul><p>{t(q["also"])}</p></div>'
+
+
+def decided(q):
+    """고친 일 하나를 왼쪽에서 오른쪽으로. 마지막 파란 칸 = 바꾼 것"""
+    me = len(q["steps"]) - 1
+    steps = TO.join(f'<li{" class=me" if i == me else ""}>{t(a, "b")}{t(b, "div")}{t(c, "small")}</li>' for i, (a, b, c) in enumerate(q["steps"]))
+    return (f'<div class="decided">{t(q["h"], "h5")}<ol class="flow">{steps}</ol>{result(q) if "rows" in q else ""}'
             f'<p>{t(q["note"])} <a href="{GH}/{q["link"][0]}">{q["link"][1]}</a></p></div>')
 
 
@@ -195,7 +200,7 @@ def flow(x):
         links = "".join(f' <a href="{GH}/{u}">{n}</a>' for u, n in x.get("links", []))
         out += f'<p>{t(x["note"])}{links}</p>'
     if "decided" in x:
-        out += decided(x["decided"])
+        out += "".join(map(decided, x["decided"]))
     if "safe" in x:
         out += f'<div class="safe"><b>{t(x["safe"]["h"])}</b><ul>{"".join(f"<li>{t(y)}</li>" for y in x["safe"]["li"])}</ul></div>'
     return out + "</div>"
@@ -203,6 +208,11 @@ def flow(x):
 
 auto = lambda items: f'<div class="auto">{"".join(flow(x) for x in items)}</div>'
 s_ops = f'<section id="ops"><h3 class="h">{t(OPS["h"])}</h3>{auto(OPS["items"])}</section>'
+
+b = BETA
+cards = "".join(f'<li><div class="say">{t(src, "b")}{t(said, "p")}</div>{t(did, "div", "did")}{t(got, "small")}</li>' for src, said, did, got in b["cards"])
+links = " ".join(f'<a href="{GH}/{u}">{n}</a>' for u, n in b["links"])
+s_beta = f'<section id="beta"><h3 class="h">{t(b["h"])}</h3><p class="lead">{t(b["lead"])}</p><ol class="beta">{cards}</ol><p class="src">{t(b["note"])} {links}</p></section>'
 
 # ---- 실생활 자동화
 job, tube, daily = LIFE["job"], LIFE["tube"], LIFE["daily"]
@@ -218,7 +228,7 @@ life = f'''<header class="head"><h2 class="t1">{t(LIFE['h'])}</h2><p class="t2">
 {hub(job['me'], job['cc'], job['hub'])}</section>
 <section id="youtube"><h3 class="h">{t(tube['h'])}</h3><p class="lead">{t(tube['lead'])}</p>{duo(job['me'], job['cc'], tube['steps'], cls='duo rooms')}</section>
 <section id="daily"><h3 class="h">{t(daily['h'])}</h3><div class="lanes">{"".join(lane(*x) for x in daily['rows'])}</div></section>'''
-BODY = dict(app="\n".join((hero, s_ai, s_des, s_ops)), life=life)
+BODY = dict(app="\n".join((hero, s_ai, s_des, s_ops, s_beta)), life=life)
 
 CSS = (HERE / "style.css").read_text(encoding="utf-8")
 JS = '''(function(){var r=document.documentElement,b=document.querySelectorAll("[data-set]"),n=document.querySelectorAll("nav a"),T={ja:"%s",ko:"%s"};
