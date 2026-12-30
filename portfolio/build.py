@@ -164,12 +164,15 @@ s_des = f'''<section id="design"><h3 class="h">{t(d['h'])}</h3><div class="arch"
 <div class="hi">{"".join(prob(i, p) for i, p in enumerate(d['items'], 1))}</div></section>'''
 
 
+def ba(bars):
+    """앞뒤를 견주는 막대: 회색 = 전, 파랑 = 뒤"""
+    return '<div class="ba" aria-hidden="true">' + "".join(f'<i class="{c}" style="--v:{v / max(bars):.1%}"></i>' for c, v in zip(("g", ""), bars)) + "</div>"
+
+
 def case(src, saw, did, got, what, bars, left=None):
     """숫자를 보고 정한 일 한 줄: 본 숫자 → 정한 것 → 결과. 막대는 회색 = 전, 파랑 = 뒤. left = 아직 남은 경우와 그 이유"""
-    top = max(bars)
-    two = "".join(f'<i class="{c}" style="--v:{v / top:.1%}"></i>' for c, v in zip(("g", ""), bars))
     return (f'<ol class="flow"><li><div>{t(src, "b")}{t(saw)}</div></li>{TO}<li class="me">{t(did, "div")}</li>{TO}'
-            f'<li class="got"><div>{t(got, "strong")}<div class="ba" aria-hidden="true">{two}</div>{t(what)}{t(left, "small") if left else ""}</div></li></ol>')
+            f'<li class="got"><div>{t(got, "strong")}{ba(bars)}{t(what)}{t(left, "small") if left else ""}</div></li></ol>')
 
 
 def flow(x):
@@ -184,9 +187,10 @@ def flow(x):
         out += f'<p>{t(x["note"])}{links}</p>'
     if "decided" in x:
         q = x["decided"]
-        h, n, w = q["lead"]
-        out += (f'<div class="decided"><div class="first">{t(n, "strong")}<div>{t(h, "b")}{t(w)}</div></div><p class="cols" aria-hidden="true">' + "".join(f"<span>{t(c)}</span>" for c in q["cols"]) + "</p>"
-                + "".join(case(*r) for r in q["rows"]) + f'<p>{t(q["note"])}</p></div>')
+        best = "".join(f'<div>{t(got, "strong")}{ba(bars)}{t(what)}{t(left, "small")}</div>' for got, bars, what, left in q["sum"])
+        out += (f'<div class="decided">{t(q["h"], "h5")}<div class="sum">{best}</div><p class="cols" aria-hidden="true">'
+                + "".join(f"<span>{t(c)}</span>" for c in q["cols"]) + "</p>" + "".join(case(*r) for r in q["rows"])
+                + f'<p>{t(q["note"])} <a href="{GH}/{q["link"][0]}">{q["link"][1]}</a></p></div>')
     if "safe" in x:
         out += f'<div class="safe"><b>{t(x["safe"]["h"])}</b><ul>{"".join(f"<li>{t(y)}</li>" for y in x["safe"]["li"])}</ul></div>'
     return out + "</div>"

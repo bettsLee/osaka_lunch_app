@@ -109,8 +109,11 @@ section{margin-top:60px}
 .when{font-size:12.5px;font-weight:700;color:var(--blue);border:1px solid var(--edge);border-radius:5px;padding:2px 7px;margin-left:10px;vertical-align:.12em;white-space:nowrap}
 /* 숫자를 보고 정한 일: 본 숫자 → 정한 것 → 결과 */
 .decided{margin-top:14px;padding:14px 18px 14px;border-radius:10px;background:var(--pale);display:grid;gap:8px;--cols:1.25fr 30px 1fr 30px .95fr}
-.decided .first{display:flex;align-items:center;gap:8px 22px;padding:12px 16px;border-radius:10px;background:#fff;font-size:14px;line-height:1.6}
-.decided .first b{font-size:15px}
+.decided h5{margin:2px 0 4px;font-size:16px;line-height:1.5}
+.decided .sum{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.decided .sum>div{padding:14px 18px;border:2px solid var(--blue);border-radius:10px;background:#fff;font-size:14.5px;font-weight:700;line-height:1.5}
+.decided .sum strong{font-size:min(34px,3.2vw)}
+.decided .sum small{margin-top:2px;font-weight:400}
 .decided .cols{display:grid;grid-template-columns:var(--cols);margin:0;font-size:13px;font-weight:700;color:var(--sub);text-align:center}
 .decided .cols>span:nth-child(2){grid-column:3;color:var(--blue)}
 .decided .cols>span:nth-child(3){grid-column:5}
@@ -187,7 +190,7 @@ section{margin-top:48px}
 .flow li:not(.to){flex:none;padding:8px 12px}
 .flow br{display:none}
 .auto{gap:38px}
-.decided{padding:12px 12px 14px;gap:20px}.decided .first{flex-wrap:wrap}.decided .flow{display:flex}.decided strong{font-size:27px}
+.decided{padding:12px 12px 14px;gap:20px}.decided .sum{grid-template-columns:1fr}.decided .sum strong{font-size:32px}.decided .flow{display:flex}.decided strong{font-size:27px}
 .hub{display:flex;flex-direction:column}.hub>ul{grid-template-columns:1fr 1fr}.hub li{padding:9px 10px;gap:8px;font-size:13px}.hub li b{font-size:15px}.join{display:none}
 .hub .ar.n{align-self:center}.hub .bx.me,.hub .bx.cc{margin:0}
 .lanes{gap:30px}.lane li.room,.lane li.me{flex:none}.lane .to{width:18px}
