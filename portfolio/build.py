@@ -228,7 +228,7 @@ life = f'''<header class="head"><h2 class="t1">{t(LIFE['h'])}</h2><p class="t2">
 {hub(job['me'], job['cc'], job['hub'])}</section>
 <section id="youtube"><h3 class="h">{t(tube['h'])}</h3><p class="lead">{t(tube['lead'])}</p>{duo(job['me'], job['cc'], tube['steps'], cls='duo rooms')}</section>
 <section id="daily"><h3 class="h">{t(daily['h'])}</h3><div class="lanes">{"".join(lane(*x) for x in daily['rows'])}</div></section>'''
-BODY = dict(app="\n".join((hero, s_ai, s_des, s_ops, s_beta)), life=life)
+BODY = dict(app="\n".join((hero, s_ai, s_beta, s_des, s_ops)), life=life)
 
 CSS = (HERE / "style.css").read_text(encoding="utf-8")
 JS = '''(function(){var r=document.documentElement,b=document.querySelectorAll("[data-set]"),n=document.querySelectorAll("nav a"),T={ja:"%s",ko:"%s"};
