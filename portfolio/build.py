@@ -184,7 +184,8 @@ def flow(x):
         out += f'<p>{t(x["note"])}{links}</p>'
     if "decided" in x:
         q = x["decided"]
-        out += ('<div class="decided"><p class="cols" aria-hidden="true">' + "".join(f"<span>{t(c)}</span>" for c in q["cols"]) + "</p>"
+        h, n, w = q["lead"]
+        out += (f'<div class="decided"><div class="first">{t(n, "strong")}<div>{t(h, "b")}{t(w)}</div></div><p class="cols" aria-hidden="true">' + "".join(f"<span>{t(c)}</span>" for c in q["cols"]) + "</p>"
                 + "".join(case(*r) for r in q["rows"]) + f'<p>{t(q["note"])}</p></div>')
     if "safe" in x:
         out += f'<div class="safe"><b>{t(x["safe"]["h"])}</b><ul>{"".join(f"<li>{t(y)}</li>" for y in x["safe"]["li"])}</ul></div>'
