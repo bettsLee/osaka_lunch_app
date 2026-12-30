@@ -4,8 +4,11 @@
 // 11/23 그림을 식권 발매기로 바꿈 (상권 "디자인이 너무 구려서 특색있는 디자인으로"): 불 들어온 버튼 하나 = 앱이 골라 준 가게 (룰렛과 같은 뜻)
 // 버튼 이름은 이미 있는 가게 종류 번역(genre.*)을 써서 새로 번역할 문구는 없음
 import { DEFAULT_LIMIT } from "@/lib/lunch";
+import { useState } from "react";
+import { languageName } from "@/lib/i18n";
 import { useT } from "./I18n";
-import { svg } from "./icons";
+import { GlobeIcon, svg } from "./icons";
+import LanguageSheet from "./LanguageSheet";
 import { Face } from "./Shokken";
 
 type Props = { onStart: () => void };
@@ -50,12 +53,25 @@ function Led({ value }: { value: number }) {
 }
 
 export default function FirstRun({ onStart }: Props) {
-  const { t, machine } = useT();
+  const { t, lang, choice, machine, loading } = useT();
+  const [langOpen, setLangOpen] = useState(false);
   const limit = DEFAULT_LIMIT.toLocaleString("ja-JP");
   // 세로가 짧은 화면(760px 이하: 아이폰 SE, 노트북 브라우저 등)은 간격 · 글자 · 식권을 줄여서 시작 버튼이 첫 화면에 보이게
   // (11/23 처음엔 식권을 뺐는데, 노트북 브라우저에서 식권이가 안 보여서 작게 남기는 쪽으로 바꿈)
   return (
-    <div className="flex h-full flex-col gap-6 overflow-y-auto px-6 pb-7 pt-10 [@media(max-height:760px)]:gap-4 [@media(max-height:760px)]:pb-5 [@media(max-height:760px)]:pt-6">
+    <div className="flex h-full flex-col gap-6 overflow-y-auto px-6 pb-7 pt-3 [@media(max-height:760px)]:gap-4 [@media(max-height:760px)]:pb-5 [@media(max-height:760px)]:pt-1">
+      {/* 언어 고르기: 처음 여는 사람이 앱 언어를 못 읽을 때 여기서 바로 바꿈 (12/31) */}
+      <button
+        type="button"
+        onClick={() => setLangOpen(true)}
+        aria-label={`${t("settings.language")}: ${languageName(choice ?? lang)}`}
+        className="-mb-5 -mr-2 flex h-11 flex-none items-center gap-1.5 self-end px-2 text-sm font-semibold text-[#3A3F4B] [@media(max-height:760px)]:-mb-4"
+      >
+        <GlobeIcon />
+        {languageName(choice ?? lang)}
+        {loading && "…"}
+      </button>
+      {langOpen && <LanguageSheet onClose={() => setLangOpen(false)} />}
       <div className="relative flex-none rounded-[22px] bg-[#2457C5] px-3.5 pt-3.5 shadow-[inset_0_-6px_0_#1A3F91]" aria-hidden="true">
         <div className="flex items-center gap-2.5">
           <div className="flex h-[50px] flex-1 items-center justify-end gap-1.5 rounded-[10px] bg-[#1B2233] px-3.5 shadow-[inset_0_2px_0_rgba(0,0,0,0.35)]">

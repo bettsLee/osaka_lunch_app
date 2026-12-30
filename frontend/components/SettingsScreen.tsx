@@ -8,8 +8,10 @@ import { currentPushState, deviceNumber, enablePush, sendOpinion } from "@/lib/a
 import { track, trackError } from "@/lib/analytics";
 import { isIOS, type PushState } from "@/lib/push";
 import { ALLERGENS, hasDiet, loadDiet, saveDiet, STYLES, type Allergen, type Diet } from "@/lib/diet";
+import { languageName } from "@/lib/i18n";
 import { useT } from "./I18n";
-import { svg } from "./icons";
+import { GlobeIcon, svg } from "./icons";
+import LanguageSheet from "./LanguageSheet";
 import Shokken from "./Shokken";
 
 type View = "main" | "privacy" | "terms" | "opinion" | "diet";
@@ -102,21 +104,24 @@ export default function SettingsScreen({ limit }: { limit: number }) {
 }
 
 function LanguageRow() {
-  const { t, lang, machine } = useT();
-  let name = lang;
-  try {
-    name = new Intl.DisplayNames([lang], { type: "language" }).of(lang) ?? lang; // 그 언어로 쓴 이름 (한국어 · English · Tiếng Việt)
-  } catch {
-    // 모르는 언어 코드면 코드 그대로
-  }
+  const { t, lang, machine, choice, loading } = useT();
+  const [open, setOpen] = useState(false);
+  const name = languageName(choice ?? lang);
   return (
-    <div className="flex min-h-14 items-center gap-3 border-b border-[#ECEAE3] px-4 py-3">
-      <span className="flex-1 text-base">{t("settings.language")}</span>
-      <span className="text-right text-sm text-[#5F5E58]">
-        {t("settings.languageValue", { name })}
-        {machine && <span className="block text-xs">{t("i18n.ai")}</span>}
-      </span>
-    </div>
+    <>
+      <button type="button" onClick={() => setOpen(true)} className="flex min-h-14 w-full items-center gap-3 border-b border-[#ECEAE3] px-4 py-3 text-left">
+        <GlobeIcon />
+        <span className="flex-1 text-base">{t("settings.language")}</span>
+        <span className="text-right text-sm text-[#5F5E58]" aria-live="polite">
+          {choice ? name : t("settings.languageValue", { name })}
+          {loading ? <span className="block text-xs">…</span> : machine && <span className="block text-xs">{t("i18n.ai")}</span>}
+        </span>
+        <svg {...svg} width={18} height={18} className="flex-none text-[#8D8B84]">
+          <path d="M9 6l6 6-6 6" />
+        </svg>
+      </button>
+      {open && <LanguageSheet onClose={() => setOpen(false)} />}
+    </>
   );
 }
 
