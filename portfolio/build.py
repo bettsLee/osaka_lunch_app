@@ -164,6 +164,14 @@ s_des = f'''<section id="design"><h3 class="h">{t(d['h'])}</h3><div class="arch"
 <div class="hi">{"".join(prob(i, p) for i, p in enumerate(d['items'], 1))}</div></section>'''
 
 
+def case(src, saw, did, got, what, bars):
+    """숫자를 보고 정한 일 한 줄: 본 숫자 → 정한 것 → 결과. 막대는 회색 = 전, 파랑 = 뒤"""
+    top = max(bars)
+    two = "".join(f'<i class="{c}" style="--v:{v / top:.1%}"></i>' for c, v in zip(("g", ""), bars))
+    return (f'<ol class="flow"><li><div>{t(src, "b")}{t(saw)}</div></li>{TO}<li class="me">{t(did, "div")}</li>{TO}'
+            f'<li class="got"><div>{t(got, "strong")}<div class="ba" aria-hidden="true">{two}</div>{t(what)}</div></li></ol>')
+
+
 def flow(x):
     out = f'<div><h4>{t(x["h"])}{t(x["when"], cls="when") if "when" in x else ""}</h4>'
     if "p" in x:
@@ -176,8 +184,8 @@ def flow(x):
         out += f'<p>{t(x["note"])}{links}</p>'
     if "decided" in x:
         q = x["decided"]
-        out += (f'<div class="decided"><p class="cols" aria-hidden="true"><span>{t(q["cols"][0])}</span><span>{t(q["cols"][1])}</span></p>'
-                + "".join(f'<ol class="flow"><li>{t(a, "div")}</li>{TO}<li class="me">{t(b, "div")}</li></ol>' for a, b in q["rows"]) + "</div>")
+        out += ('<div class="decided"><p class="cols" aria-hidden="true">' + "".join(f"<span>{t(c)}</span>" for c in q["cols"]) + "</p>"
+                + "".join(case(*r) for r in q["rows"]) + f'<p>{t(q["note"])}</p></div>')
     if "safe" in x:
         out += f'<div class="safe"><b>{t(x["safe"]["h"])}</b><ul>{"".join(f"<li>{t(y)}</li>" for y in x["safe"]["li"])}</ul></div>'
     return out + "</div>"
