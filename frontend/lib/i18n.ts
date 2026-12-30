@@ -24,6 +24,23 @@ export function pickLang(languages: readonly string[]): string {
   return first ?? FALLBACK_LANG;
 }
 
+// 직접 고를 수 있는 언어 (12/31). 한국어 · 영어는 앱에, 나머지는 배포할 때마다 미리 번역해 두는 네 언어 (deploy-check.yml)
+export const LANG_CHOICES: readonly string[] = ["ko", "en", "ja", "zh-Hant", "zh-Hans", "vi"];
+
+// 저장해 둔 값 → 고른 언어. 목록에 없으면 null (휴대폰 언어를 따름)
+export function savedChoice(value: string | null): string | null {
+  return value !== null && LANG_CHOICES.includes(value) ? value : null;
+}
+
+// 그 언어로 쓴 이름 (한국어 · English · 日本語). 모르는 언어 코드면 코드 그대로
+export function languageName(lang: string): string {
+  try {
+    return new Intl.DisplayNames([lang], { type: "language" }).of(lang) ?? lang;
+  } catch {
+    return lang;
+  }
+}
+
 export function placeholders(s: string): string[] {
   return [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 }
