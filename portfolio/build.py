@@ -164,12 +164,12 @@ s_des = f'''<section id="design"><h3 class="h">{t(d['h'])}</h3><div class="arch"
 <div class="hi">{"".join(prob(i, p) for i, p in enumerate(d['items'], 1))}</div></section>'''
 
 
-def case(src, saw, did, got, what, bars):
-    """숫자를 보고 정한 일 한 줄: 본 숫자 → 정한 것 → 결과. 막대는 회색 = 전, 파랑 = 뒤"""
+def case(src, saw, did, got, what, bars, left=None):
+    """숫자를 보고 정한 일 한 줄: 본 숫자 → 정한 것 → 결과. 막대는 회색 = 전, 파랑 = 뒤. left = 아직 남은 경우와 그 이유"""
     top = max(bars)
     two = "".join(f'<i class="{c}" style="--v:{v / top:.1%}"></i>' for c, v in zip(("g", ""), bars))
     return (f'<ol class="flow"><li><div>{t(src, "b")}{t(saw)}</div></li>{TO}<li class="me">{t(did, "div")}</li>{TO}'
-            f'<li class="got"><div>{t(got, "strong")}<div class="ba" aria-hidden="true">{two}</div>{t(what)}</div></li></ol>')
+            f'<li class="got"><div>{t(got, "strong")}<div class="ba" aria-hidden="true">{two}</div>{t(what)}{t(left, "small") if left else ""}</div></li></ol>')
 
 
 def flow(x):
