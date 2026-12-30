@@ -177,7 +177,7 @@ def people(left, n, most):
 def result(q):
     """앞뒤 결과: 비율, 사람 수, 사람 그림"""
     most = max(n for _, _, n in q["rows"])
-    rows = "".join(f'<li>{t(name, "b")}<strong>{left / n:.0%}</strong>{t((f"{n}人のうち{left}人", f"{n}명 중 {left}명"), "small")}{people(left, n, most)}</li>' for name, left, n in q["rows"])
+    rows = "".join(f'<li>{t(name, "b")}<strong>{left / n:.0%}</strong>{t((f"{n}人中{left}人", f"{n}명 중 {left}명"), "small")}{people(left, n, most)}</li>' for name, left, n in q["rows"])
     return f'<div class="out"><h6><svg viewBox="0 0 14 17" aria-hidden="true"><g id="p">{PERSON}</g></svg>{t(q["out"])}</h6><ul>{rows}</ul><p>{t(q["also"])}</p></div>'
 
 
